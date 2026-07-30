@@ -5,6 +5,7 @@ import { Badge } from "@/types";
 import * as z from "zod";
 
 const title = z.string();
+const subtitle = z.string().max(120).catch("");
 const lineCount = z.number().min(1).catch(1);
 const align = z.enum(["left", "center", "right"]).catch("left");
 const showBorder = z.boolean().catch(true);
@@ -13,9 +14,11 @@ const fontWeight = z
   .enum(["thin", "normal", "semibold", "bold"])
   .catch("semibold");
 const fontSize = z.number().min(15).max(30).catch(18);
+const subtitleFontSize = z.number().min(8).max(24).catch(13);
 const fontFamily = z.string().min(3).max(16).catch("Segoe UI");
 const gap = z.number().min(0).max(30).catch(10);
 const lineHeight = z.number().min(0).max(30).catch(7);
+const sectionLineNumber = z.number().int().min(1).max(10).catch(1);
 
 export default class CardBuilder {
   private card: Card;
@@ -54,6 +57,11 @@ export default class CardBuilder {
     return this;
   }
 
+  public subtitleAlign(_subtitleAlign = "left") {
+    this.card.setSubtitleAlign(align.parse(_subtitleAlign));
+    return this;
+  }
+
   public border(_showBorder = "true") {
     this.card.setShowBorder(
       showBorder.parse(_showBorder === "false" ? false : true)
@@ -78,6 +86,11 @@ export default class CardBuilder {
 
   public fontSize(_fontSize = "18") {
     this.card.setFontSize(fontSize.parse(Number(_fontSize)));
+    return this;
+  }
+
+  public subtitleFontSize(_fontSize = "13") {
+    this.card.setSubtitleFontSize(subtitleFontSize.parse(Number(_fontSize)));
     return this;
   }
 
@@ -145,6 +158,14 @@ export default class CardBuilder {
     return this;
   }
 
+  public subtitleColor(color = "") {
+    if (isHexColor(color)) {
+      this.card.setSubtitleColor(color);
+    }
+
+    return this;
+  }
+
   public hideBackground(hb = "false") {
     if (hb.toString() === "true") {
       this.card.setTheme({
@@ -156,11 +177,24 @@ export default class CardBuilder {
     return this;
   }
 
-  public lines(cb: (line: number, addBadge: (b: Badge) => void) => void) {
+  public lines(
+    cb: (
+      line: number,
+      addBadge: (b: Badge) => void,
+      setSubtitle: (subtitle: string) => void,
+      setSectionLineNumber: (lineNumber: number) => void
+    ) => void
+  ) {
     // for loop from 1 to the line count
     // each iteration calls the callback function
     for (let i = 1; i <= this.card.getLineCount(); i++) {
-      cb(i, (b) => this.card.addBadge(i, b));
+      cb(
+        i,
+        (b) => this.card.addBadge(i, b),
+        (value) => this.card.setSubtitle(i, subtitle.parse(value)),
+        (value) =>
+          this.card.setSectionLineNumber(i, sectionLineNumber.parse(value))
+      );
     }
 
     return this;

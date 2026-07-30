@@ -28,6 +28,7 @@ const PageTwo = () => {
           backgroundColor: res.data.backgroundColor,
           borderColor: res.data.borderColor,
           titleColor: res.data.titleColor,
+          subtitleColor: res.data.titleColor,
           badgeColor: res.data.badgeColor,
         })
       );
@@ -91,7 +92,7 @@ const PageTwo = () => {
       </Flex>
 
       <Flex>
-        <InputWrapper label="Title color" htmlFor="title-color">
+        <InputWrapper label="Main Title color" htmlFor="title-color">
           <ColorInput
             placeholder="#FF4747"
             id="title-color"
@@ -101,6 +102,18 @@ const PageTwo = () => {
           />
         </InputWrapper>
 
+        <InputWrapper label="Subtitle color" htmlFor="subtitle-color">
+          <ColorInput
+            placeholder="#FF4747"
+            id="subtitle-color"
+            value={card.subtitleColor}
+            onChange={(e) => updateCard({ subtitleColor: e.target.value })}
+            onColorChange={(c) => updateCard({ subtitleColor: c })}
+          />
+        </InputWrapper>
+      </Flex>
+
+      <Flex>
         <InputWrapper label="Badge color" htmlFor="badge-color">
           <ColorInput
             placeholder="#10151F"

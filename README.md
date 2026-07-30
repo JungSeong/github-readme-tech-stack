@@ -50,28 +50,32 @@ None of the fields are required. Each query parameter has a default value, which
 <details>
 <summary>What are the available query params?</summary>
 
-| Parameter        | Example                  | Default value | Description                                                                               |
-| ---------------- | ------------------------ | ------------- | ----------------------------------------------------------------------------------------- |
-| **title**        | `title=My%20Title`       | My Tech Stack | The title of the card. `%20` can be used as a space.                                      |
-| **theme**        | `theme=github_dark`      | github        | The theme of the card. You can browse between the themes [here](docs/THEMES.md).          |
-| **align**        | `align=center`           | left          | The alignment of the badges. (`left`, `center`, `right`)                                  |
-| **titleAlign**   | `align=center`           | left          | The alignment of the title. (`left`, `center`, `right`)                                   |
-| **showBorder**   | `showBorder=false`       | true          | Display the border around the card or not. (`true`, `false`)                              |
-| **hideTitle**    | `hideTitle=true`         | false         | Display the title of the card or not. (`true`, `false`)                                   |
-| **hideBg**       | `hideBg=true`            | false         | If true, sets the background to transparent. (`true`, `false`)                            |
-| **borderRadius** | `borderRadius=12.5`      | 4.5           | Number between 0 and 50.                                                                  |
-| **fontFamily**   | `fontFamily=consolas`    | Segoe UI      | The font family of the title. If the specified family doesn't exist, the default is used. |
-| **fontSize**     | `fontSize=20`            | 18            | The size of the title. Accepts a number between 15 and 30.                                |
-| **fontWeight**   | `fontWeight=normal`      | semibold      | The thickness of the title. (`thin`, `normal`, `semibold`, `bold`)                        |
-| **width**        | `width=500`              | 495           | The width of the card. Accepts a valid number.                                            |
-| **gap**          | `gap=15`                 | 10            | The gap between the badges. Accepts a number between 0 and 30.                            |
-| **lineHeight**   | `lineHeight=10`          | 7             | The gap between the lines. Accepts a number between 0 and 30.                             |
-| **lineCount**    | `lineCount=2`            | 1             | The number of lines you want to add to your card.                                         |
-| **line{n}**      | `line1=html5,html5,auto` | -             | The current line of the badge, where {n} is a number. _`(1 <= n <= lineCount)`_           |
-| **bg**           | `bg=%2383324c`           | -             | The color of the background.                                                              |
-| **border**       | `border=%232da7c7`       | -             | The color of the border.                                                                  |
-| **badge**        | `badge=%2383324c`        | -             | The color of the badges.                                                                  |
-| **titleColor**   | `titleColor=%232da7c7`   | -             | The color of the title.                                                                   |
+| Parameter            | Example                  | Default value | Description                                                                                           |
+| -------------------- | ------------------------ | ------------- | ----------------------------------------------------------------------------------------------------- |
+| **title**            | `title=My%20Title`       | My Tech Stack | The title of the card. `%20` can be used as a space.                                                  |
+| **subtitle{n}**      | `subtitle1=Hardware`     | -             | The Subtitle associated with icon line {n}. Repeat the value for additional rows in the same section. |
+| **theme**            | `theme=github_dark`      | github        | The theme of the card. You can browse between the themes [here](docs/THEMES.md).                      |
+| **align**            | `align=center`           | left          | The alignment of the badges. (`left`, `center`, `right`)                                              |
+| **titleAlign**       | `titleAlign=center`      | left          | The alignment of the main title. (`left`, `center`, `right`)                                          |
+| **subtitleAlign**    | `subtitleAlign=right`    | left          | The alignment of Subtitle headings. (`left`, `center`, `right`)                                       |
+| **showBorder**       | `showBorder=false`       | true          | Display the border around the card or not. (`true`, `false`)                                          |
+| **hideTitle**        | `hideTitle=true`         | false         | Display the title of the card or not. (`true`, `false`)                                               |
+| **hideBg**           | `hideBg=true`            | false         | If true, sets the background to transparent. (`true`, `false`)                                        |
+| **borderRadius**     | `borderRadius=12.5`      | 4.5           | Number between 0 and 50.                                                                              |
+| **fontFamily**       | `fontFamily=consolas`    | Segoe UI      | The font family of the title. If the specified family doesn't exist, the default is used.             |
+| **fontSize**         | `fontSize=20`            | 18            | The size of the title. Accepts a number between 15 and 30.                                            |
+| **subtitleFontSize** | `subtitleFontSize=13`    | 13            | The size of the subtitle. Accepts a number between 8 and 24.                                          |
+| **fontWeight**       | `fontWeight=normal`      | semibold      | The thickness of the title. (`thin`, `normal`, `semibold`, `bold`)                                    |
+| **width**            | `width=500`              | 495           | The width of the card. Accepts a valid number.                                                        |
+| **gap**              | `gap=15`                 | 10            | The gap between the badges. Accepts a number between 0 and 30.                                        |
+| **lineHeight**       | `lineHeight=10`          | 7             | The gap between the lines. Accepts a number between 0 and 30.                                         |
+| **lineCount**        | `lineCount=2`            | 1             | The number of lines you want to add to your card.                                                     |
+| **line{n}**          | `line1=html5,html5,auto` | -             | The current line of the badge, where {n} is a number. _`(1 <= n <= lineCount)`_                       |
+| **sectionLine{n}**   | `sectionLine2=2`         | 1             | The icon row number inside the Subtitle section for line {n}.                                         |
+| **bg**               | `bg=%2383324c`           | -             | The color of the background.                                                                          |
+| **border**           | `border=%232da7c7`       | -             | The color of the border.                                                                              |
+| **badge**            | `badge=%2383324c`        | -             | The color of the badges.                                                                              |
+| **titleColor**       | `titleColor=%232da7c7`   | -             | The color of the title.                                                                               |
 
 </details>
 

@@ -1,11 +1,17 @@
-import LineCountAdjuster from "./LineCountAdjuster";
 import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
+import Select from "@/components/ui/Select";
 import { useMultistepContext } from "@/hooks/useMultistepContext";
 import { cn } from "@/lib/utils/cn";
-import React, { useState } from "react";
-import { FormHTMLAttributes, ReactNode } from "react";
+import React, {
+  FormHTMLAttributes,
+  ReactNode,
+  useEffect,
+  useState,
+} from "react";
 import { AiOutlineSetting } from "react-icons/ai";
 import { CgErase } from "react-icons/cg";
+import { FiFolder, FiSave } from "react-icons/fi";
 
 interface Props extends FormHTMLAttributes<HTMLFormElement> {
   title: string;
@@ -13,6 +19,9 @@ interface Props extends FormHTMLAttributes<HTMLFormElement> {
 }
 
 const FormWrapper = ({ title, children, className, ...rest }: Props) => {
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">(
+    "idle"
+  );
   const {
     isFirstPage,
     isLastPage,
@@ -20,11 +29,25 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
     previousPage,
     nextPage,
     totalPages,
-    resetCard,
     card,
-    updateCard,
+    savedCardNames,
+    cardName,
+    setCardName,
+    selectedSavedCardName,
+    setSelectedSavedCardName,
+    saveCard,
+    loadCard,
+    resetCard,
   } = useMultistepContext();
-  const [showInput, setShowInput] = useState(false);
+
+  useEffect(() => setSaveStatus("idle"), [card]);
+
+  const saveButtonLabel =
+    saveStatus === "saved"
+      ? "Saved"
+      : saveStatus === "error"
+      ? "Save Failed"
+      : "Save Card";
 
   return (
     <form
@@ -52,7 +75,7 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
         {children}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-gh-border px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-t border-gh-border px-4 py-2">
         <Button
           onClick={resetCard}
           variant="danger"
@@ -62,39 +85,75 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
           Reset
         </Button>
 
-        {title === "Badges" && (
-          <LineCountAdjuster
-            initialCount={card.lines.length}
-            onChange={(value) =>
-              updateCard({
-                ...card,
-                lines: Array.from({ length: value }).map((_, i) => ({
-                  lineNumber: i + 1,
-                  badges: [],
-                })),
-              })
+        <Input
+          label="Card name"
+          placeholder="Card name"
+          maxLength={40}
+          value={cardName}
+          onChange={(event) => {
+            const nextName = event.target.value;
+            setCardName(nextName);
+            if (nextName !== selectedSavedCardName) {
+              setSelectedSavedCardName("");
             }
-          />
-        )}
+          }}
+          className="w-36"
+        />
 
         <Button
-          onClick={previousPage}
-          disabled={isFirstPage}
+          disabled={cardName.trim().length === 0}
+          onClick={() => setSaveStatus(saveCard(cardName) ? "saved" : "error")}
           variant="secondary"
           size="small"
-          className="ml-auto"
+          icon={<FiSave />}
         >
-          Previous
+          {saveButtonLabel}
         </Button>
 
+        <Select
+          label="Saved Cards"
+          disabled={savedCardNames.length === 0}
+          value={{
+            value: selectedSavedCardName,
+            label: selectedSavedCardName || "Saved Cards",
+          }}
+          options={savedCardNames.map((name) => ({ value: name, label: name }))}
+          onSelect={(option) => {
+            setSelectedSavedCardName(option.value);
+            setCardName(option.value);
+          }}
+          className="w-40 text-sm"
+        />
+
         <Button
-          type="submit"
-          disabled={isLastPage}
-          variant="success"
+          onClick={loadCard}
+          disabled={!selectedSavedCardName}
+          variant="secondary"
           size="small"
+          icon={<FiFolder />}
         >
-          Next
+          Load Card
         </Button>
+
+        <div className="ml-auto flex items-center gap-2">
+          <Button
+            onClick={previousPage}
+            disabled={isFirstPage}
+            variant="secondary"
+            size="small"
+          >
+            Previous
+          </Button>
+
+          <Button
+            type="submit"
+            disabled={isLastPage}
+            variant="success"
+            size="small"
+          >
+            Next
+          </Button>
+        </div>
       </div>
     </form>
   );

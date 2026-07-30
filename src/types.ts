@@ -6,11 +6,13 @@ export type Card = {
   theme: string;
   align: string;
   titleAlign: string;
+  subtitleAlign: string;
   showBorder: boolean;
   hideBg: boolean;
   borderRadius: number;
   fontWeight: string;
   fontSize: number;
+  subtitleFontSize: number;
   fontFamily: string;
   gap: number;
   lineHeight: number;
@@ -19,6 +21,7 @@ export type Card = {
   backgroundColor?: string;
   borderColor?: string;
   titleColor?: string;
+  subtitleColor?: string;
   badgeColor?: string;
   width: number;
 };
@@ -39,6 +42,9 @@ export type Badge = {
 
 export type Line = {
   lineNumber: number;
+  subtitleId: number;
+  sectionLineNumber: number;
+  subtitle: string;
   badges: Badge[];
 };
 

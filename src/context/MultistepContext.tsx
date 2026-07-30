@@ -10,7 +10,65 @@ import PageTwo from "@/components/form/PageTwo";
 import { INITIAL_CARD } from "@/const/card";
 import { useMultistepForm } from "@/hooks/useMultistepForm";
 import { Badge, BadgeDataTransfer, Card, Line } from "@/types";
-import { FC, ReactNode, createContext, useCallback, useState } from "react";
+import {
+  FC,
+  ReactNode,
+  createContext,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
+const LEGACY_CARD_STORAGE_KEY = "github-readme-tech-stack:card:v1";
+const CARD_STORAGE_KEY = "github-readme-tech-stack:cards:v2";
+const CARD_STORAGE_VERSION = 2;
+
+type SavedCardEntry = {
+  name: string;
+  card: Card;
+  updatedAt: string;
+};
+
+type StoredCardCollection = {
+  version: number;
+  activeName?: string;
+  cards: SavedCardEntry[];
+};
+
+const normalizeCard = (savedCard: Partial<Card>): Card => {
+  const initialCard = structuredClone(INITIAL_CARD);
+  const savedLines = Array.isArray(savedCard.lines) ? savedCard.lines : [];
+
+  const lines = savedLines.length
+    ? savedLines.map((line, lineIndex) => ({
+        lineNumber: lineIndex + 1,
+        subtitleId:
+          Number.isFinite(line.subtitleId) && line.subtitleId > 0
+            ? line.subtitleId
+            : lineIndex + 1,
+        sectionLineNumber:
+          Number.isFinite(line.sectionLineNumber) && line.sectionLineNumber > 0
+            ? line.sectionLineNumber
+            : 1,
+        subtitle: typeof line.subtitle === "string" ? line.subtitle : "",
+        badges: Array.isArray(line.badges)
+          ? line.badges.map((badge, position) => ({ ...badge, position }))
+          : [],
+      }))
+    : initialCard.lines;
+
+  return { ...initialCard, ...savedCard, lines };
+};
+
+const writeCardCollection = (cards: SavedCardEntry[], activeName?: string) => {
+  const collection: StoredCardCollection = {
+    version: CARD_STORAGE_VERSION,
+    activeName,
+    cards,
+  };
+
+  localStorage.setItem(CARD_STORAGE_KEY, JSON.stringify(collection));
+};
 
 export interface MultistepContextType {
   isFirstPage: boolean;
@@ -31,6 +89,13 @@ export interface MultistepContextType {
     position: number,
     bdt: BadgeDataTransfer
   ) => void;
+  savedCardNames: string[];
+  cardName: string;
+  setCardName: (name: string) => void;
+  selectedSavedCardName: string;
+  setSelectedSavedCardName: (name: string) => void;
+  saveCard: (name: string) => boolean;
+  loadCard: () => boolean;
   resetCard: () => void;
 }
 
@@ -45,6 +110,76 @@ interface MultistepProviderProps {
 export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
   const [grabbedBadge, setGrabbedBadge] = useState<BadgeDataTransfer>();
   const [card, setCard] = useState<Card>(structuredClone(INITIAL_CARD));
+  const [savedCards, setSavedCards] = useState<SavedCardEntry[]>([]);
+  const [cardName, setCardName] = useState("");
+  const [selectedSavedCardName, setSelectedSavedCardName] = useState("");
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(CARD_STORAGE_KEY);
+      if (stored) {
+        const collection = JSON.parse(stored) as Partial<StoredCardCollection>;
+        const entries = Array.isArray(collection.cards)
+          ? collection.cards
+              .filter(
+                (entry) =>
+                  typeof entry?.name === "string" &&
+                  entry.name.trim().length > 0 &&
+                  entry.card !== undefined
+              )
+              .map((entry) => ({
+                name: entry.name.trim(),
+                card: normalizeCard(entry.card),
+                updatedAt:
+                  typeof entry.updatedAt === "string"
+                    ? entry.updatedAt
+                    : new Date(0).toISOString(),
+              }))
+          : [];
+
+        if (collection.version === CARD_STORAGE_VERSION && entries.length) {
+          setSavedCards(entries);
+
+          const activeEntry = entries.find(
+            (entry) => entry.name === collection.activeName
+          );
+          if (activeEntry) {
+            setCardName(activeEntry.name);
+            setSelectedSavedCardName(activeEntry.name);
+            setCard(structuredClone(activeEntry.card));
+          }
+          return;
+        }
+      }
+
+      const legacyStored = localStorage.getItem(LEGACY_CARD_STORAGE_KEY);
+      if (!legacyStored) return;
+
+      const legacy = JSON.parse(legacyStored) as {
+        version?: number;
+        card?: Partial<Card>;
+      };
+
+      if (legacy.version === 1 && legacy.card) {
+        const legacyCard = normalizeCard(legacy.card);
+        const legacyName = legacyCard.title.trim() || "Saved Card";
+        const entry: SavedCardEntry = {
+          name: legacyName.slice(0, 40),
+          card: legacyCard,
+          updatedAt: new Date().toISOString(),
+        };
+
+        writeCardCollection([entry], entry.name);
+        localStorage.removeItem(LEGACY_CARD_STORAGE_KEY);
+        setSavedCards([entry]);
+        setCardName(entry.name);
+        setSelectedSavedCardName(entry.name);
+        setCard(structuredClone(entry.card));
+      }
+    } catch {
+      // Storage can be unavailable or contain invalid external data.
+    }
+  }, []);
 
   const {
     currentPage,
@@ -158,7 +293,59 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
   const resetCard = useCallback(() => {
     goToPageFirst();
     setCard(structuredClone(INITIAL_CARD));
-  }, [goToPageFirst]);
+    setCardName("");
+    setSelectedSavedCardName("");
+
+    try {
+      writeCardCollection(savedCards);
+    } catch {
+      // The in-memory card can still be reset when storage is unavailable.
+    }
+  }, [goToPageFirst, savedCards]);
+
+  const saveCard = useCallback(
+    (name: string) => {
+      const normalizedName = name.trim().slice(0, 40);
+      if (!normalizedName) return false;
+
+      const entry: SavedCardEntry = {
+        name: normalizedName,
+        card: structuredClone(card),
+        updatedAt: new Date().toISOString(),
+      };
+      const nextCards = [
+        ...savedCards.filter((saved) => saved.name !== normalizedName),
+        entry,
+      ].sort((a, b) => a.name.localeCompare(b.name));
+
+      try {
+        writeCardCollection(nextCards, normalizedName);
+        setSavedCards(nextCards);
+        setCardName(normalizedName);
+        setSelectedSavedCardName(normalizedName);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [card, savedCards]
+  );
+
+  const loadCard = useCallback(() => {
+    const selected = savedCards.find(
+      (saved) => saved.name === selectedSavedCardName
+    );
+    if (!selected) return false;
+
+    try {
+      writeCardCollection(savedCards, selected.name);
+    } catch {
+      return false;
+    }
+
+    setCard(structuredClone(selected.card));
+    return true;
+  }, [savedCards, selectedSavedCardName]);
 
   return (
     <MultistepContext.Provider
@@ -177,6 +364,13 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
         grabbedBadge,
         setGrabbedBadge,
         insertBadge,
+        savedCardNames: savedCards.map((saved) => saved.name),
+        cardName,
+        setCardName,
+        selectedSavedCardName,
+        setSelectedSavedCardName,
+        saveCard,
+        loadCard,
         resetCard,
       }}
     >

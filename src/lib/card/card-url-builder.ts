@@ -109,6 +109,24 @@ class CardUrlBuilder {
     return this;
   }
 
+  public subtitleAlign(subtitleAlign: string) {
+    if (subtitleAlign === INITIAL_CARD.subtitleAlign) {
+      return this;
+    }
+
+    this.params.append("subtitleAlign", subtitleAlign);
+    return this;
+  }
+
+  public subtitleFontSize(fontSize: number) {
+    if (fontSize === INITIAL_CARD.subtitleFontSize) {
+      return this;
+    }
+
+    this.params.append("subtitleFontSize", fontSize.toString());
+    return this;
+  }
+
   public fontWeight(fontWeight: string) {
     if (fontWeight === INITIAL_CARD.fontWeight) {
       return this;
@@ -173,8 +191,26 @@ class CardUrlBuilder {
     return this;
   }
 
+  public subtitleColor(subtitleColor: string | undefined = "") {
+    if (HEX_COLOR_REGEX.test(subtitleColor)) {
+      this.params.append("subtitleColor", subtitleColor);
+    }
+
+    return this;
+  }
+
   public lines(lines: Line[]) {
     for (const l of lines) {
+      if (l.subtitle.trim().length > 0) {
+        this.params.append(`subtitle${l.lineNumber}`, l.subtitle.trim());
+      }
+      if (l.sectionLineNumber !== 1) {
+        this.params.append(
+          `sectionLine${l.lineNumber}`,
+          l.sectionLineNumber.toString()
+        );
+      }
+
       // if the line doesn't contain badges
       if (l.badges.length < 1) {
         continue;
@@ -193,7 +229,14 @@ class CardUrlBuilder {
   }
 
   public build() {
-    return `https://github-readme-tech-stack.vercel.app/api/cards?${this.params.toString()}`;
+    const configuredUrl = process.env.NEXT_PUBLIC_CARD_API_URL;
+    const baseUrl =
+      configuredUrl ??
+      (typeof window === "undefined"
+        ? "/api/cards"
+        : `${window.location.origin}/api/cards`);
+
+    return `${baseUrl}?${this.params.toString()}`;
   }
 }
 
@@ -206,25 +249,30 @@ export const generateLink = ({
   borderRadius,
   fontWeight,
   fontSize,
+  subtitleFontSize,
   fontFamily,
   lineHeight,
   gap,
   hideBg,
   hideTitle,
   titleAlign,
+  subtitleAlign,
   width,
   backgroundColor,
   badgeColor,
   borderColor,
   titleColor,
+  subtitleColor,
 }: Card): string => {
   return new CardUrlBuilder()
     .title(title)
     .align(align)
     .titleAlign(titleAlign)
+    .subtitleAlign(subtitleAlign)
     .borderRadius(borderRadius)
     .fontFamily(fontFamily)
     .fontSize(fontSize)
+    .subtitleFontSize(subtitleFontSize)
     .fontWeight(fontWeight)
     .showBorder(showBorder)
     .lineHeight(lineHeight)
@@ -238,6 +286,7 @@ export const generateLink = ({
     .badgeColor(badgeColor)
     .borderColor(borderColor)
     .titleColor(titleColor)
+    .subtitleColor(subtitleColor)
     .lines(lines)
     .build();
 };

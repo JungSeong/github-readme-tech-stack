@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
-import { useCallback, useState } from "react";
+import { ChangeEvent, useCallback, useRef, useState } from "react";
 import { AiOutlineCloudUpload } from "react-icons/ai";
 
 type Props = {
@@ -18,19 +18,11 @@ const Upload = ({
 }: Props) => {
   const [isDraggedOver, setIsDraggedOver] = useState(false);
   const [isError, setIsError] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      if (!e.dataTransfer.files || !e.dataTransfer.files[0]) {
-        setIsError(true);
-        return;
-      }
-
-      const file = e.dataTransfer.files[0];
-
-      // the file has to be svg
-      if (!file.name.endsWith(".svg")) {
+  const importFile = useCallback(
+    (file: File | undefined) => {
+      if (file === undefined || !file.name.toLowerCase().endsWith(".svg")) {
         setIsError(true);
         return;
       }
@@ -40,7 +32,23 @@ const Upload = ({
       setIsDraggedOver(false);
       onPopupCloseBtnClick();
     },
-    [onPopupCloseBtnClick, onFileUpload]
+    [onFileUpload, onPopupCloseBtnClick]
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      importFile(e.dataTransfer.files?.[0]);
+    },
+    [importFile]
+  );
+
+  const handleFileSelect = useCallback(
+    (event: ChangeEvent<HTMLInputElement>) => {
+      importFile(event.target.files?.[0]);
+      event.target.value = "";
+    },
+    [importFile]
   );
 
   return (
@@ -78,6 +86,24 @@ const Upload = ({
             </>
           )}
         </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".svg,image/svg+xml"
+          className="hidden"
+          onChange={handleFileSelect}
+        />
+
+        <Button
+          size="small"
+          variant="secondary"
+          className="mt-3 text-base"
+          icon={<AiOutlineCloudUpload />}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          Choose SVG
+        </Button>
       </div>
 
       <div className="border-border flex items-stretch gap-2 border-t border-gh-border px-3 py-2">

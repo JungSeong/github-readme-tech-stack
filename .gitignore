@@ -48,3 +48,7 @@ next-env.d.ts
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# locally saved custom icons
+/data/custom-icons/*
+!/data/custom-icons/.gitkeep

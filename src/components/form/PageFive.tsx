@@ -2,7 +2,6 @@ import FormWrapper from "@/components/form/FormWrapper";
 import Flex from "@/components/layout/Flex";
 import Input from "@/components/ui/Input";
 import InputWrapper from "@/components/ui/InputWrapper";
-import Quote from "@/components/ui/Quote";
 import Select from "@/components/ui/Select";
 import { useMultistepContext } from "@/hooks/useMultistepContext";
 
@@ -10,7 +9,7 @@ const PageFive = () => {
   const { card, updateCard } = useMultistepContext();
 
   return (
-    <FormWrapper title="Lines">
+    <FormWrapper title="Layout">
       <Flex>
         <InputWrapper label="Badges Align">
           <Select
@@ -25,26 +24,6 @@ const PageFive = () => {
           />
         </InputWrapper>
 
-        <InputWrapper
-          label="Lines"
-          description="The amount of lines you want to display on your card."
-          htmlFor="lines"
-        >
-          <Input
-            id="lines"
-            type="number"
-            min={1}
-            max={6}
-            value={card.lines.length}
-            onChange={(e) =>
-              updateCard({
-                lines: Array.from({ length: e.target.valueAsNumber }).map(
-                  (_, i) => ({ lineNumber: i + 1, badges: [] })
-                ),
-              })
-            }
-          />
-        </InputWrapper>
       </Flex>
 
       <Flex>
@@ -65,7 +44,7 @@ const PageFive = () => {
 
         <InputWrapper
           label="Line height"
-          description="The gap between the lines."
+          description="The gap between Subtitle sections."
           htmlFor="line-height"
         >
           <Input
@@ -78,11 +57,6 @@ const PageFive = () => {
           />
         </InputWrapper>
       </Flex>
-
-      <Quote variant="danger">
-        If you change the Lines parameter, your previously set lines will be
-        reset.
-      </Quote>
     </FormWrapper>
   );
 };
