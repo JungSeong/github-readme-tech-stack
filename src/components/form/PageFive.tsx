@@ -23,7 +23,6 @@ const PageFive = () => {
             ]}
           />
         </InputWrapper>
-
       </Flex>
 
       <Flex>

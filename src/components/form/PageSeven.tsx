@@ -102,7 +102,8 @@ const PageSeven = () => {
 
       {isLocalOutput && (
         <span className="text-sm text-gh-red-active" role="alert">
-          NOTE : Localhost URLs cannot be loaded by GitHub. Export the SVG and upload it.
+          NOTE : Localhost URLs cannot be loaded by GitHub. Export the SVG and
+          upload it.
         </span>
       )}
 

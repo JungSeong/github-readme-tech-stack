@@ -79,4 +79,3 @@ const BadgeItem = ({ badge, onBadgeRemoval, lineNumber }: Props) => {
 };
 
 export default BadgeItem;
-

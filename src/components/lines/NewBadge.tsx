@@ -20,10 +20,7 @@ const HEX_COLOR_REGEX = /#[a-fA-F0-9]{6}$/;
 type Props = {
   initialLineNumber: number;
   subtitleOptions: Array<{ lineNumber: number; label: string }>;
-  onBadgeAdd: (
-    lineNumber: number,
-    badge: Omit<Badge, "position">
-  ) => void;
+  onBadgeAdd: (lineNumber: number, badge: Omit<Badge, "position">) => void;
 };
 
 const NewBadge = ({
@@ -44,23 +41,20 @@ const NewBadge = ({
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  const uploadFile = useCallback(
-    async (file: File) => {
-      try {
-        const source = await file.text();
+  const uploadFile = useCallback(async (file: File) => {
+    try {
+      const source = await file.text();
 
-        setFile(file);
-        setUploadedSvg(source);
-        setUseOriginalColors(true);
-        setColor("auto");
-        setIcon(svgToDataUrl(source));
-        setSaveError(null);
-      } catch {
-        setSaveError("The selected file is not a valid SVG.");
-      }
-    },
-    []
-  );
+      setFile(file);
+      setUploadedSvg(source);
+      setUseOriginalColors(true);
+      setColor("auto");
+      setIcon(svgToDataUrl(source));
+      setSaveError(null);
+    } catch {
+      setSaveError("The selected file is not a valid SVG.");
+    }
+  }, []);
 
   const handleColorChange = useCallback(
     (nextColor: string) => {
@@ -135,7 +129,9 @@ const NewBadge = ({
       setLabel("");
     } catch (error) {
       setSaveError(
-        error instanceof Error ? error.message : "Unable to save the custom icon."
+        error instanceof Error
+          ? error.message
+          : "Unable to save the custom icon."
       );
     } finally {
       setIsSaving(false);

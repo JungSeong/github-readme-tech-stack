@@ -30,7 +30,7 @@ const LineCountAdjuster: React.FC<LineCountAdjusterProps> = ({
           max={6}
           value={initialCount}
           onChange={(e) => onChange(e.target.valueAsNumber)}
-          className="w-10 h-7 py-0  text-center "
+          className="h-7 w-10 py-0  text-center "
         />
       )}
     </>

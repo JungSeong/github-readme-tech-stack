@@ -99,12 +99,16 @@ const PresetBadgeSearch = ({ value, onValueChange, onSelect }: Props) => {
                   }}
                 >
                   <img
-                    src={`https://cdn.simpleicons.org/${preset.value}/${preset.color.replace("#", "")}`}
+                    src={`https://cdn.simpleicons.org/${
+                      preset.value
+                    }/${preset.color.replace("#", "")}`}
                     alt=""
                     aria-hidden="true"
                     className="h-4 w-4 shrink-0"
                   />
-                  <span className="min-w-0 flex-1 truncate">{preset.label}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {preset.label}
+                  </span>
                   <span
                     className="h-3 w-3 shrink-0 rounded-sm border border-gh-border"
                     style={{ backgroundColor: preset.color }}

@@ -37,4 +37,3 @@ const InputWrapper: FC<InputWrapperProps> = ({
 };
 
 export default InputWrapper;
-

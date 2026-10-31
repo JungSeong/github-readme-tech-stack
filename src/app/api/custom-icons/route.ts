@@ -5,11 +5,7 @@ import { NextResponse } from "next/server";
 
 const HEX_COLOR_REGEX = /^#[a-fA-F0-9]{6}$/;
 const MAX_SVG_LENGTH = 512 * 1024;
-const CUSTOM_ICON_DIRECTORY = path.join(
-  process.cwd(),
-  "data",
-  "custom-icons"
-);
+const CUSTOM_ICON_DIRECTORY = path.join(process.cwd(), "data", "custom-icons");
 
 type CustomIconRequest = {
   sourceFile?: unknown;
@@ -47,7 +43,10 @@ export const POST = async (request: Request) => {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid request body." },
+      { status: 400 }
+    );
   }
 
   const sourceFile =
@@ -77,7 +76,10 @@ export const POST = async (request: Request) => {
     );
   }
 
-  const contentHash = createHash("sha256").update(svg).digest("hex").slice(0, 10);
+  const contentHash = createHash("sha256")
+    .update(svg)
+    .digest("hex")
+    .slice(0, 10);
   const id = `${createSlug(sourceFile)}-${contentHash}`;
   const svgFile = `${id}.svg`;
   const metadataFile = `${id}.json`;

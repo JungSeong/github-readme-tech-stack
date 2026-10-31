@@ -299,7 +299,7 @@ themes.set("slack", {
   borderColor: "#3e1043",
   titleColor: "#d8e7f8",
   badgeColor: "#7d3986",
-}); 
+});
 themes.set("postman", {
   backgroundColor: "#212121",
   borderColor: "#0265d2",
