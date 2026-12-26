@@ -20,9 +20,7 @@ const PageTwo = () => {
 
   const loadColors = useCallback(() => {
     axios
-      .get<Theme>(
-        `https://github-readme-tech-stack.vercel.app/api/themes/${card.theme}`
-      )
+      .get<Theme>(`/api/themes/${encodeURIComponent(card.theme)}`)
       .then((res) =>
         updateCard({
           backgroundColor: res.data.backgroundColor,
