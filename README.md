@@ -108,6 +108,27 @@ npm run storybook
 
 <hr>
 
+## Storybook
+
+### Which server should I start?
+
+**Use `dev` to create a tech stack card.** Storybook is optional and runs independently.
+
+| Command             | Local address                         | What you can do                                                                                                                    |
+| ------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`       | [Card editor](http://127.0.0.1:3000/) | Use the full Next.js app to edit cards, preview badges, call the card APIs, and export SVGs.                                       |
+| `npm run storybook` | [Storybook](http://127.0.0.1:6006/)   | Inspect individual UI components such as buttons and inputs with example data. The card editor and API routes run only in the app. |
+
+### Trying a component in Storybook
+
+1. After installing dependencies, run `npm.cmd run storybook` on Windows or `npm run storybook` on macOS and Linux. Use a second terminal if the card editor is already running.
+2. Open [http://127.0.0.1:6006](http://127.0.0.1:6006) and select [UI → Button → Primary](http://127.0.0.1:6006/?path=/story/ui-button--primary).
+3. Edit `children` in **Controls** to change the button label, or select **Docs** to compare the variants.
+
+If the whole page is blank in Edge, check for the Internet Explorer icon in the address bar. Open the `127.0.0.1` link above in a modern browser outside IE mode. If only the preview is blank after a Storybook configuration change, stop the server with **Ctrl+C**, restart it, and refresh the tab.
+
+<hr>
+
 ## 🧑‍🤝‍🧑 Contributing
 
 All contributions are welcome.  
