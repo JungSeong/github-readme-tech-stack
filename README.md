@@ -19,6 +19,10 @@ The easiest way to get started is to visit our website, where you can customize 
   <img src="./docs/README.gif" alt="tutorial">
 </p> -->
 
+### Load the profile card
+
+Select **Load JungSeong's Card** on the welcome screen to edit a copy of the [published profile card](https://github.com/JungSeong/JungSeong/blob/d6f22e6e0afeb6ea90e65afdc4bc026057699cb2/tech-stack.svg). The [editable snapshot](data/jungseong-card.json) contains four Hardware and twelve Software badges across three rows, including seven custom SVGs. It does not sync with GitHub. Use **Save Card** first to keep any unsaved edits before loading the snapshot.
+
 <hr>
 
 ## ❓ Why?
