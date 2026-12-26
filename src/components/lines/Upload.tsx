@@ -5,7 +5,7 @@ import { AiOutlineCloudUpload } from "react-icons/ai";
 
 type Props = {
   onPopupCloseBtnClick: () => void;
-  file: File | null;
+  file: { name: string } | null;
   onFileUpload: (file: File) => void;
   onIconClear: () => void;
 };

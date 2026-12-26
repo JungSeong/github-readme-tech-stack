@@ -43,6 +43,12 @@ Personally, I've always wanted to show off my skills in a clean and modern way. 
 - **Badges:** github-readme-tech-stack uses [shields.io](https://shields.io/) badges and [simple-icons](https://simpleicons.org/) under the hood.
 - **Style:** github-readme-tech-stack is designed to match the style of [github-readme-streak-stats](https://github.com/DenverCoder1/github-readme-streak-stats), [github-readme-stats](https://github.com/anuraghazra/github-readme-stats) and many other cool tools.
 
+### Editing an existing badge
+
+On **Badges** (step 6), click a badge to load its icon, label, color and row into the form below it. Choose **Update Badge** to apply your edits or **Cancel** to discard them. Changing **Place Under** moves the badge to the end of the selected row. You can still drag to reorder or double-click to delete.
+
+For a linked SVG, **Update Badge** also updates its local metadata in `data/custom-icons`. The original SVG stays intact. Older cards without a linked file use the embedded SVG. Use **Save Card** to keep the edited card in this browser.
+
 <hr>
 
 ## 🔧 Query parameters
