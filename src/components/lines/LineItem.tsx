@@ -2,15 +2,17 @@ import BadgeItem from "@/components/lines/BadgeItem";
 import BadgePlaceholder from "@/components/lines/BadgePlaceholder";
 import NewBadge from "@/components/lines/NewBadge";
 import { useMultistepContext } from "@/hooks/useMultistepContext";
-import { Line } from "@/types";
+import { Badge, Line } from "@/types";
 import React from "react";
 
 type Props = {
   line: Line;
+  editing?: Badge;
+  onEdit: (badge?: Badge) => void;
 };
 
-const LineItem = ({ line }: Props) => {
-  const { addBadge, removeBadge, card } = useMultistepContext();
+const LineItem = ({ line, editing, onEdit }: Props) => {
+  const { saveBadge, removeBadge, card } = useMultistepContext();
   const sectionName = line.subtitle.trim() || `Subtitle ${line.lineNumber}`;
   const rowName = `${sectionName} · Row ${line.sectionLineNumber}`;
 
@@ -36,6 +38,8 @@ const LineItem = ({ line }: Props) => {
                   <BadgeItem
                     lineNumber={line.lineNumber}
                     badge={badge}
+                    isEditing={badge === editing}
+                    onEdit={() => onEdit(badge)}
                     onBadgeRemoval={(p) => removeBadge(line.lineNumber, p)}
                   />
                   <BadgePlaceholder
@@ -49,6 +53,9 @@ const LineItem = ({ line }: Props) => {
 
         <div className="mx-2 border-t border-gh-border pt-2">
           <NewBadge
+            key={editing?.position ?? "new"}
+            editing={editing}
+            onCancel={() => onEdit()}
             initialLineNumber={line.lineNumber}
             subtitleOptions={card.lines.map((item) => ({
               lineNumber: item.lineNumber,
@@ -56,7 +63,9 @@ const LineItem = ({ line }: Props) => {
                 item.subtitle.trim() || `Subtitle ${item.subtitleId}`
               } / Row ${item.sectionLineNumber}`,
             }))}
-            onBadgeAdd={(lineNumber, badge) => addBadge(lineNumber, badge)}
+            onSave={(lineNumber, badge) =>
+              saveBadge(lineNumber, badge, editing)
+            }
           />
         </div>
       </div>

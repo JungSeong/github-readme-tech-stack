@@ -80,7 +80,11 @@ export interface MultistepContextType {
   nextPage: () => void;
   card: Card;
   updateCard: (updated: Partial<Card>) => void;
-  addBadge: (lineNumber: number, badge: Omit<Badge, "position">) => void;
+  saveBadge: (
+    lineNumber: number,
+    badge: Omit<Badge, "position">,
+    original?: Badge
+  ) => void;
   removeBadge: (lineNumber: number, position: number) => void;
   grabbedBadge: BadgeDataTransfer | undefined;
   setGrabbedBadge: (grabbedBadge: BadgeDataTransfer | undefined) => void;
@@ -228,18 +232,36 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
     []
   );
 
-  /**
-   * Pushes a badge to the end of a line.
-   * You should pass the badge without the position property.
-   */
-  const addBadge = useCallback(
-    (lineNumber: number, badge: Omit<Badge, "position">) => {
-      updateLine(lineNumber, (line) => {
-        const { badges } = line;
-        badges.push({ position: badges.length, ...badge });
+  const saveBadge = useCallback(
+    (lineNumber: number, badge: Omit<Badge, "position">, original?: Badge) => {
+      setCard((prev) => {
+        const target = prev.lines.find(
+          (line) => line.lineNumber === lineNumber
+        );
+        const source =
+          original && prev.lines.find((line) => line.badges.includes(original));
+        if (!target || (original && !source)) return prev;
+
+        const lines = prev.lines.map((line) => {
+          if (line === target) {
+            const badges = [...line.badges];
+            const position =
+              original && source === target ? original.position : badges.length;
+            badges[position] = { ...badge, position };
+            return { ...line, badges };
+          }
+          if (line !== source) return line;
+          return {
+            ...line,
+            badges: line.badges
+              .filter((item) => item !== original)
+              .map((item, position) => ({ ...item, position })),
+          };
+        });
+        return { ...prev, lines };
       });
     },
-    [updateLine]
+    []
   );
 
   /**
@@ -359,7 +381,7 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
         totalPages,
         card,
         updateCard,
-        addBadge,
+        saveBadge,
         removeBadge,
         grabbedBadge,
         setGrabbedBadge,

@@ -8,6 +8,7 @@ const MAX_SVG_LENGTH = 512 * 1024;
 const CUSTOM_ICON_DIRECTORY = path.join(process.cwd(), "data", "custom-icons");
 
 type CustomIconRequest = {
+  id?: unknown;
   sourceFile?: unknown;
   label?: unknown;
   color?: unknown;
@@ -37,6 +38,60 @@ const createSlug = (filename: string) => {
   return slug.length > 0 ? slug.slice(0, 48) : "custom-icon";
 };
 
+const readMetadata = async (id: string): Promise<CustomIconMetadata | null> => {
+  if (!/^[a-z0-9_-]{1,48}-[a-f0-9]{10}$/.test(id)) return null;
+  try {
+    const data = await readFile(
+      path.join(CUSTOM_ICON_DIRECTORY, `${id}.json`),
+      "utf8"
+    );
+    const metadata: CustomIconMetadata = JSON.parse(data);
+    return metadata.id === id ? metadata : null;
+  } catch {
+    return null;
+  }
+};
+
+const saveIcon = async (metadata: CustomIconMetadata, svg?: string) => {
+  const base = path.join(CUSTOM_ICON_DIRECTORY, metadata.id);
+  try {
+    if (svg !== undefined) {
+      await mkdir(CUSTOM_ICON_DIRECTORY, { recursive: true });
+      await writeFile(`${base}.svg`, svg, "utf8");
+    }
+    await writeFile(`${base}.json`, JSON.stringify(metadata, null, 2), "utf8");
+    return NextResponse.json(metadata);
+  } catch {
+    return NextResponse.json(
+      { error: "Unable to save the custom icon locally." },
+      { status: 500 }
+    );
+  }
+};
+
+export const GET = async (request: Request) => {
+  const id = new URL(request.url).searchParams.get("id") ?? "";
+  const metadata = await readMetadata(id);
+  if (metadata) {
+    try {
+      const svg = await readFile(
+        path.join(CUSTOM_ICON_DIRECTORY, `${id}.svg`),
+        "utf8"
+      );
+      return NextResponse.json({ ...metadata, svg });
+    } catch {
+      return NextResponse.json(
+        { error: "Original SVG not found." },
+        { status: 404 }
+      );
+    }
+  }
+  return NextResponse.json(
+    { error: "Custom icon not found." },
+    { status: 404 }
+  );
+};
+
 export const POST = async (request: Request) => {
   let body: CustomIconRequest;
 
@@ -49,16 +104,37 @@ export const POST = async (request: Request) => {
     );
   }
 
-  const sourceFile =
-    typeof body.sourceFile === "string" ? path.basename(body.sourceFile) : "";
   const label = typeof body.label === "string" ? body.label.trim() : "";
   const color = typeof body.color === "string" ? body.color : "";
-  const colorMode = body.colorMode === "custom" ? "custom" : "original";
+  const colorMode: CustomIconMetadata["colorMode"] =
+    body.colorMode === "custom" ? "custom" : "original";
+  if (colorMode === "custom" && !HEX_COLOR_REGEX.test(color)) {
+    return NextResponse.json({ error: "Invalid icon color." }, { status: 400 });
+  }
+
+  const changes = {
+    label: label.slice(0, 100),
+    colorMode,
+    color: colorMode === "custom" ? color.toUpperCase() : null,
+    updatedAt: new Date().toISOString(),
+  };
+  if (typeof body.id === "string") {
+    const previous = await readMetadata(body.id);
+    if (!previous) {
+      return NextResponse.json(
+        { error: "Custom icon not found." },
+        { status: 404 }
+      );
+    }
+    return saveIcon({ ...previous, ...changes });
+  }
+
+  const sourceFile =
+    typeof body.sourceFile === "string" ? path.basename(body.sourceFile) : "";
   const svg = typeof body.svg === "string" ? body.svg : "";
 
   if (
     !sourceFile.toLowerCase().endsWith(".svg") ||
-    (colorMode === "custom" && !HEX_COLOR_REGEX.test(color)) ||
     svg.length === 0 ||
     svg.length > MAX_SVG_LENGTH ||
     !/<svg[\s>]/i.test(svg)
@@ -81,46 +157,14 @@ export const POST = async (request: Request) => {
     .digest("hex")
     .slice(0, 10);
   const id = `${createSlug(sourceFile)}-${contentHash}`;
-  const svgFile = `${id}.svg`;
-  const metadataFile = `${id}.json`;
-  const svgPath = path.join(CUSTOM_ICON_DIRECTORY, svgFile);
-  const metadataPath = path.join(CUSTOM_ICON_DIRECTORY, metadataFile);
-  const now = new Date().toISOString();
-
-  await mkdir(CUSTOM_ICON_DIRECTORY, { recursive: true });
-
-  let createdAt = now;
-  try {
-    const previous = JSON.parse(
-      await readFile(metadataPath, "utf8")
-    ) as CustomIconMetadata;
-    createdAt = previous.createdAt;
-  } catch {
-    // The first save creates both files.
-  }
-
-  const metadata: CustomIconMetadata = {
+  const previous = await readMetadata(id);
+  const metadata = {
     id,
     sourceFile,
-    svgFile,
-    label: label.slice(0, 100),
-    colorMode,
-    color: colorMode === "custom" ? color.toUpperCase() : null,
-    createdAt,
-    updatedAt: now,
+    svgFile: `${id}.svg`,
+    ...changes,
+    createdAt: previous?.createdAt ?? changes.updatedAt,
   };
 
-  try {
-    await Promise.all([
-      writeFile(svgPath, svg, "utf8"),
-      writeFile(metadataPath, JSON.stringify(metadata, null, 2), "utf8"),
-    ]);
-  } catch {
-    return NextResponse.json(
-      { error: "Unable to save the custom icon locally." },
-      { status: 500 }
-    );
-  }
-
-  return NextResponse.json(metadata);
+  return saveIcon(metadata, svg);
 };

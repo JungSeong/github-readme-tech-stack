@@ -6,10 +6,18 @@ import { useCallback, useState } from "react";
 type Props = {
   badge: Badge;
   lineNumber: number;
+  isEditing: boolean;
+  onEdit: () => void;
   onBadgeRemoval: (position: number) => void;
 };
 
-const BadgeItem = ({ badge, onBadgeRemoval, lineNumber }: Props) => {
+const BadgeItem = ({
+  badge,
+  onBadgeRemoval,
+  lineNumber,
+  isEditing,
+  onEdit,
+}: Props) => {
   const [dragged, setDragged] = useState(false);
   const { grabbedBadge, setGrabbedBadge } = useMultistepContext();
 
@@ -38,6 +46,8 @@ const BadgeItem = ({ badge, onBadgeRemoval, lineNumber }: Props) => {
     <button
       draggable
       type="button"
+      aria-pressed={isEditing}
+      title="Click to edit, double-click to delete"
       onDragStart={handleDragStart}
       onDragEnd={() => {
         setDragged(false);
@@ -46,19 +56,28 @@ const BadgeItem = ({ badge, onBadgeRemoval, lineNumber }: Props) => {
       className={cn(
         "flex cursor-grab select-none items-center gap-3 border border-gh-bg px-3 py-[.45rem] transition-all duration-150",
         dragged ? "hidden" : "bg-gh-bg-secondary text-white",
-        grabbedBadge === undefined ? "hover:bg-gh-gray" : ""
+        grabbedBadge === undefined ? "hover:bg-gh-gray" : "",
+        isEditing && "border-gh-blue bg-gh-gray"
       )}
       onClick={(e) => {
-        // double click
         if (e.detail === 2) {
           onBadgeRemoval(badge.position);
+        } else {
+          onEdit();
         }
       }}
     >
       <img
+        key={badge.icon + badge.color}
         onError={(e) => (e.currentTarget.style.display = "none")}
         className={cn("h-4 w-4 select-none", dragged ? "opacity-0" : "")}
-        alt={`${badge.icon}`}
+        alt={
+          badge.label
+            ? ""
+            : badge.icon.startsWith("data:image")
+            ? "Custom SVG"
+            : badge.icon
+        }
         // the image is in dataUrl format if starts with data:image, else display it from simpleicons
         src={
           badge.icon.startsWith("data:image")

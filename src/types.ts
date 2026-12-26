@@ -36,6 +36,7 @@ export type Theme = {
 export type Badge = {
   position: number;
   icon: string;
+  customIconId?: string;
   label: string;
   color: string;
 };
