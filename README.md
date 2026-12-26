@@ -15,6 +15,8 @@
 The easiest way to get started is to visit our website, where you can customize and preview your card live.  
 [https://github-readme-tech-stack.vercel.app](https://github-readme-tech-stack.vercel.app)
 
+To run this fork locally, follow the [Windows](#windows) or [macOS and Linux](#macos-and-linux) instructions.
+
 <!-- <p align="center">
   <img src="./docs/README.gif" alt="tutorial">
 </p> -->
@@ -90,21 +92,48 @@ You can also customize the themes. It's easier to do with the [demo website](#�
 
 ## ⚒️ Building from source
 
-```sh
-# Clone the project:
-git clone https://github.com/0l1v3rr/github-readme-tech-stack.git
+Install Git and Node.js 22 or newer with npm. Clone this fork if you don't already have a checkout.
+
+```text
+git clone https://github.com/JungSeong/github-readme-tech-stack.git
 cd github-readme-tech-stack
-
-# Install the dependencies:
-npm i
-npm run prepare
-
-# Running the application:
-npm run dev
-
-# Running the storybook:
-npm run storybook
 ```
+
+### Windows
+
+Double-click **`dev.cmd`** in the project folder. It installs dependencies on the first run and starts the development server. No WSL or Bash is required.
+
+To run the same steps in PowerShell or Command Prompt, use the commands below. The `.cmd` suffix also works when PowerShell blocks `npm.ps1`.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+### macOS and Linux
+
+```sh
+npm ci
+npm run dev
+```
+
+### Opening the card editor
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). If Next.js selects a different port, use the port printed in the terminal. Press **Ctrl+C** to stop the server.
+
+After pulling changes to `package-lock.json`, run `npm.cmd ci` on Windows or `npm ci` on macOS and Linux. The project's `.npmrc` enables `legacy-peer-deps` because Storybook 7's peer dependency range excludes React 19.
+
+### Preview a theme
+
+Stop the development server to free port 3000. Run `npm.cmd run preview:theme -- github_dark` on Windows or `npm run preview:theme -- github_dark` on macOS and Linux. Omit the name to enter it interactively. The command starts the server, opens the preview, and prints the URL and a table row for [docs/THEMES.md](docs/THEMES.md).
+
+### Other commands
+
+| Task                       | Windows             | macOS / Linux   |
+| -------------------------- | ------------------- | --------------- |
+| Build for production       | `npm.cmd run build` | `npm run build` |
+| Start the production build | `npm.cmd start`     | `npm start`     |
+| Lint                       | `npm.cmd run lint`  | `npm run lint`  |
 
 <hr>
 
