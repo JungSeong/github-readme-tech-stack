@@ -19,6 +19,17 @@ const config: StorybookConfig = {
     name: "@storybook/nextjs",
     options: {},
   },
+  webpackFinal: (config) => {
+    // Storybook 7 only detects React 18 for createRoot. React 19 needs it too.
+    config.resolve = {
+      ...config.resolve,
+      alias: {
+        ...config.resolve?.alias,
+        "@storybook/react-dom-shim$": "@storybook/react-dom-shim/dist/react-18",
+      },
+    };
+    return config;
+  },
   docs: {
     autodocs: "tag",
   },
