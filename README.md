@@ -81,6 +81,35 @@ None of the fields are required. Each query parameter has a default value, which
 
 <hr>
 
+## Sharing a card
+
+### Export an SVG for a GitHub README
+
+On **Your Card**, select **Export SVG** to download the card. No environment file is required. Upload the SVG to the same folder as your `README.md` and copy the Markdown or HTML shown after export. For example, a card named **Tech Stack** produces `![Tech Stack](./tech-stack.svg)`. If you put it in a subfolder, update the path to match. GitHub cannot access a `localhost` URL.
+
+### Optional GitHub Pages export
+
+To write the SVG directly to a local GitHub Pages checkout, set both variables below in `.env.local` in the project root. If the file doesn't exist, copy the example first.
+
+| Shell          | Command                             |
+| -------------- | ----------------------------------- |
+| PowerShell     | `Copy-Item .env.example .env.local` |
+| Command Prompt | `copy .env.example .env.local`      |
+| macOS / Linux  | `cp .env.example .env.local`        |
+
+The example assumes that this project and `JungSeong.github.io` are in the same parent directory.
+
+```dotenv
+CARD_EXPORT_DIRECTORY=../JungSeong.github.io/img/stacks
+NEXT_PUBLIC_STATIC_CARD_BASE_URL=https://jungseong.github.io/img/stacks
+```
+
+Set the directory and public URL to match your site. Relative paths start at the project root. You can also use an absolute path such as `C:/work/my-site/img/stacks` or `/home/me/my-site/img/stacks`. Restart the server after changing these values.
+
+With both values set, **Export SVG** writes the file to that directory and generates a public link. Publish the file in your Pages repository before using the Markdown on GitHub. If either value is missing, the browser downloads the SVG instead.
+
+<hr>
+
 ## 🪁 Themes
 
 These cards come with several built-in themes that you can use. You can find them all by clicking [here](docs/THEMES.md).  

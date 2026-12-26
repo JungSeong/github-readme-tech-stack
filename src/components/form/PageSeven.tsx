@@ -6,11 +6,11 @@ import { useCardPreview } from "@/hooks/useCardPreview";
 import { useCardUrl } from "@/hooks/useCardUrl";
 import { useMultistepContext } from "@/hooks/useMultistepContext";
 import { useEffect, useState } from "react";
-import { FiUploadCloud } from "react-icons/fi";
+import { FiDownload } from "react-icons/fi";
 
 type ExportResult = {
   fileName: string;
-  outputPath: string;
+  outputPath?: string;
   url: string;
 };
 
@@ -36,7 +36,7 @@ const PageSeven = () => {
   useEffect(() => {
     setExportResult(null);
     setExportError(null);
-  }, [card]);
+  }, [card, cardName]);
 
   const exportCard = async () => {
     setIsExporting(true);
@@ -48,15 +48,24 @@ const PageSeven = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ fileName: cardName || card.title, card }),
       });
-      const result = (await response.json()) as ExportResult & {
-        error?: string;
-      };
-
       if (!response.ok) {
-        throw new Error(result.error ?? "Unable to export card.");
+        const { error } = await response.json();
+        throw new Error(error ?? "Unable to export card.");
       }
 
-      setExportResult(result);
+      const fileName = response.headers
+        .get("Content-Disposition")
+        ?.match(/filename="([^"]+)"/)?.[1];
+      if (fileName) {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(await response.blob());
+        link.download = fileName;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        setExportResult({ fileName, url: `./${fileName}` });
+      } else {
+        setExportResult(await response.json());
+      }
     } catch (error) {
       setExportError(
         error instanceof Error ? error.message : "Unable to export card."
@@ -95,21 +104,26 @@ const PageSeven = () => {
         disabled={isExporting || preview.isLoading || Boolean(preview.error)}
         variant="secondary"
         size="small"
-        icon={<FiUploadCloud />}
+        icon={<FiDownload />}
       >
         {isExporting ? "Exporting..." : "Export SVG"}
       </Button>
 
       {isLocalOutput && (
-        <span className="text-sm text-gh-red-active" role="alert">
-          NOTE : Localhost URLs cannot be loaded by GitHub. Export the SVG and
-          upload it.
+        <span className="text-sm text-gh-text-secondary">
+          GitHub cannot access localhost. Select Export SVG to use this card in
+          your README.
         </span>
       )}
 
       {exportResult && (
-        <span className="break-all text-sm text-gh-text-secondary">
-          Exported to {exportResult.outputPath}
+        <span
+          className="break-all text-sm text-gh-text-secondary"
+          role="status"
+        >
+          {exportResult.outputPath
+            ? `Exported to ${exportResult.outputPath}. Publish the file to use the link below.`
+            : `Upload ${exportResult.fileName} alongside README.md in your repository, then use the Markdown or HTML below.`}
         </span>
       )}
 
@@ -119,7 +133,9 @@ const PageSeven = () => {
         </span>
       )}
 
-      <CodeWrapper title="URL">
+      <CodeWrapper
+        title={exportResult && !exportResult.outputPath ? "File path" : "URL"}
+      >
         <CodeBlock language="xml" code={outputUrl} />
       </CodeWrapper>
 
