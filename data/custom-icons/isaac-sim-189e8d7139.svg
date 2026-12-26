@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-labelledby="title">
+  <title id="title">Isaac Sim</title>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M4 109l76-35 76 35v12l-76 36-76-36Z" fill="#263B2E" stroke="#78BC19" stroke-width="4"/>
+    <path d="M4 109l76-35 76 35-76 36Z" fill="#394F42" stroke="#ABEE44" stroke-width="4"/>
+    <path d="M29 98l76 35m-50-47 76 35m0-23-76 35m50-47-76 35m51 24v10" fill="none" stroke="#80BC36" stroke-width="3"/>
+    <path d="M99 103l17-8 17 8v19l-17 8-17-8Z" fill="#79B800" stroke="#162527" stroke-width="3"/>
+    <path d="M100 103l16-7 16 7-16 8Z" fill="#CEFF6B"/>
+    <path d="M116 111l16-8v18l-16 8Z" fill="#559300"/>
+    <path d="M22 108l7-21h28l7 21q-21 12-42 0Z" fill="#9CAFC2" stroke="#293744" stroke-width="4"/>
+    <path d="M32 103l3-12h16l3 12Z" fill="#EFF6FC"/>
+    <path d="M28 72l15-50 24 9-10 52Z" fill="#B7C9D9" stroke="#293744" stroke-width="4"/>
+    <path d="M35 67l10-33 12 5-8 31Z" fill="#F7FAFF"/>
+    <path d="M37 49l21 6" stroke="#567089" stroke-width="5"/>
+    <path d="M51 35L63 10l57 25-8 21Z" fill="#B7C9D9" stroke="#293744" stroke-width="4"/>
+    <path d="M66 16l41 18-4 10-43-18Z" fill="#F7FAFF"/>
+    <path d="M79 26l17 8" stroke="#76B900" stroke-width="5"/>
+    <path d="M116 51v15m-12 16-4-12 6-6h20l6 6-4 12" fill="none" stroke="#263441" stroke-width="12"/>
+    <path d="M104 82l-4-12 6-6h20l6 6-4 12" fill="none" stroke="#E5EEF5" stroke-width="7"/>
+    <rect x="106" y="51" width="20" height="13" rx="3" fill="#6F8296"/>
+    <g fill="#253342" stroke="#CFDCE8" stroke-width="4">
+      <circle cx="43" cy="79" r="19"/>
+      <circle cx="55" cy="23" r="20"/>
+      <circle cx="116" cy="43" r="14"/>
+    </g>
+    <g fill="#98DF1F">
+      <circle cx="43" cy="79" r="11"/>
+      <circle cx="55" cy="23" r="12"/>
+      <circle cx="116" cy="43" r="7"/>
+    </g>
+    <path d="M40 77l3-3m9-52 4-4" stroke="#E4FFAD" stroke-width="4"/>
+  </g>
+</svg>

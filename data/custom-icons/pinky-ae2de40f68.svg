@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 160" width="148" height="160" role="img" aria-labelledby="title">
+  <title id="title">Pinky</title>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="121" cy="110" rx="25" ry="31" fill="#0795C3" stroke="#65DDFF" stroke-width="3"/>
+    <ellipse cx="116" cy="112" rx="19" ry="26" fill="#172334" stroke="#1EC5F4" stroke-width="5"/>
+    <path d="M7 123V49l65-13 47 13 9 75-49 21Z" fill="#111926" stroke="#8799AE" stroke-width="3"/>
+    <path d="M10 49l65 15v71l-65-17Z" fill="#344258"/>
+    <path d="M13 98l46 9v18l-46-10q-9-9 0-17" fill="#A6D794"/>
+    <path d="M10 56l61 14v20L10 76Z" fill="#222B3B" stroke="#8294A9" stroke-width="2"/>
+    <path d="M9 59l17 4v13L9 72Z" fill="#D4E0ED"/>
+    <path d="M13 65l8 2m13 5 28 6" fill="none" stroke="#75869F" stroke-width="4"/>
+    <path d="M29 57v25m37-17v26" stroke="#FEC455" stroke-width="3"/>
+    <path d="M6 86l68 16 47-13M6 122l69 17 52-15" fill="none" stroke="#65758C" stroke-width="6"/>
+    <path d="M7 45v38m0 8v27m69-57v34" stroke="#CDD9E5" stroke-width="4"/>
+    <path d="M4 42l58-13 55 13-43 19L4 46Z" fill="#465469" stroke="#94A5B8" stroke-width="2"/>
+    <path d="M9 42V27l15 3 16-5 3 18-19 3Z" fill="#232D3D" stroke="#8394A7" stroke-width="2"/>
+    <path d="M34 45V26l45-6 30 7-29 29Z" fill="#1C2636" stroke="#596A81" stroke-width="2"/>
+    <path d="M43 13q0-11 26-11t26 11v17q-20 13-52 1Z" fill="#242E3E" stroke="#94A6BA" stroke-width="3"/>
+    <ellipse cx="69" cy="12" rx="25" ry="9" fill="#54657A"/>
+    <ellipse cx="69" cy="12" rx="15" ry="5" fill="#2E394B"/>
+    <path d="M50 21v6m5-5v6" stroke="#5F738B" stroke-width="3"/>
+    <path d="M85 70l29-8 7 26-29 9Z" fill="#147C68" stroke="#77CBB1" stroke-width="2"/>
+    <circle cx="104" cy="81" r="6" fill="#5F421B" stroke="#FFCE61" stroke-width="3"/>
+    <path d="M66 36l55-15 17 38-56 18Z" fill="#101622" stroke="#94A6BC" stroke-width="4"/>
+    <path d="M69 37l13 34m39-47 14 33" stroke="#248BC0" stroke-width="3"/>
+    <g transform="rotate(-17 103 49)">
+      <ellipse cx="90" cy="49" rx="9" ry="11.5" fill="#FF80DB" stroke="#FFB5EC" stroke-width="2"/>
+      <ellipse cx="116" cy="49" rx="9" ry="11.5" fill="#FF80DB" stroke="#FFB5EC" stroke-width="2"/>
+    </g>
+    <path d="M85 106l37-12 5 22-40 13Z" fill="#215578"/>
+    <g transform="rotate(-17 106 113)">
+      <rect x="87" y="103" width="39" height="20" rx="8" fill="#7F93AA"/>
+      <ellipse cx="99" cy="113" rx="8" ry="10" fill="#17202C" stroke="#DEEAF4" stroke-width="3"/>
+      <ellipse cx="121" cy="113" rx="8" ry="10" fill="#17202C" stroke="#DEEAF4" stroke-width="3"/>
+    </g>
+    <g transform="rotate(-12 51 128)">
+      <ellipse cx="56" cy="127" rx="26" ry="31" fill="#038DBE" stroke="#40CFFC" stroke-width="2"/>
+      <ellipse cx="49" cy="127" rx="22" ry="28" fill="#151E2C" stroke="#22C7F7" stroke-width="6"/>
+      <path d="M49 108v38m-15-19h30" stroke="#35435A" stroke-width="6"/>
+      <ellipse cx="49" cy="127" rx="10" ry="13" fill="#47566A" stroke="#0C1522" stroke-width="2"/>
+      <circle cx="49" cy="127" r="3" fill="#8C9EB4"/>
+    </g>
+  </g>
+</svg>
