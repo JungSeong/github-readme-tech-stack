@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 160" width="120" height="160" role="img" aria-labelledby="title">
+  <title id="title">NAU Robotics Humanoid</title>
+  <defs>
+    <g id="arm" stroke-linejoin="round">
+      <path d="M49 29H32v13h17" fill="#A3B2C3" stroke="#455365" stroke-width="2"/>
+      <path d="M36 31h12v5H36z" fill="#EEF3FA"/>
+      <path d="M22 34h13v28H22z" fill="#CAD4E0" stroke="#526176" stroke-width="2"/>
+      <path d="M23 41h9v19h-9z" fill="#FFFFFF"/>
+      <path d="M22 46h13v4H22z" fill="#FFCC23"/>
+      <path d="M18 35q0-9 10-9h9v16H21q-3-2-3-7Z" fill="#F8FBFF" stroke="#78889C" stroke-width="2"/>
+      <path d="M19 35q3 4 10 4h7v3H22q-3-2-3-7" fill="#C6D1DF"/>
+      <circle cx="27" cy="34" r="3" fill="#8799AC"/>
+      <path d="M17 57q-8 0-8 9l2 22q0 6 7 6h9V81h-5V70h7V57Z" fill="#F5F8FC" stroke="#78889C" stroke-width="2"/>
+      <path d="M11 64l4 20q1 6 6 6h5v3h-8q-6 0-6-6Z" fill="#C0CDDC"/>
+      <rect x="20" y="54" width="17" height="18" rx="7" fill="#FAFCFF" stroke="#8C9EB3" stroke-width="2"/>
+      <path d="M26 62v3m5-3v3" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+      <path d="M17 97v-6h13v6" fill="#5C6B80"/>
+      <rect x="16" y="86" width="15" height="10" rx="4" fill="#F5F8FC" stroke="#8C9EB3" stroke-width="2"/>
+      <path d="M18 95h11v5H18z" fill="#FFC414"/>
+      <path d="M14 102h19l-1 7-5 6h-2l3-9h-9l3 9h-2l-5-6Z" fill="#34455C" stroke="#C9D4E1" stroke-width="2"/>
+      <rect x="15" y="99" width="17" height="6" rx="2" fill="#74869C"/>
+    </g>
+    <g id="wheel">
+      <rect x="14" y="140" width="20" height="19" rx="8" fill="#1E2633" stroke="#97A7BA" stroke-width="2.5"/>
+      <path d="M19 149v4m5-4v4" stroke="#566379" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path d="M22 136h76v14l-9 7H31l-9-7Z" fill="#283241"/>
+  <use xlink:href="#wheel"/>
+  <use xlink:href="#wheel" transform="translate(120 0) scale(-1 1)"/>
+  <path d="M14 140v-6l8-12q2-4 13-4h50q11 0 13 4l8 12v6q0 8-46 8t-46-8Z" fill="#C6D1DF" stroke="#728298" stroke-width="2"/>
+  <path d="M15 135l8-12q2-4 12-4h50q10 0 12 4l8 12q-8 6-45 6t-45-6Z" fill="#F7FAFF"/>
+  <path d="M36 137l6-20h36l6 20Z" fill="#131B29"/>
+  <rect x="43" y="2" width="34" height="131" rx="3" fill="#192333" stroke="#A8B7C8" stroke-width="3"/>
+  <path d="M50 4h20v126H50z" fill="#354256"/>
+  <path d="M51 5v124M69 5v124" stroke="#798DA4" stroke-width="2"/>
+  <path d="M46 18h28v12H46z" fill="#090F17"/>
+  <path d="M50 21h12m5 0h3" stroke="#FFCE26" stroke-width="2.5" stroke-linecap="round"/>
+  <use xlink:href="#arm"/>
+  <use xlink:href="#arm" transform="translate(120 0) scale(-1 1)"/>
+  <rect x="48" y="26" width="24" height="25" rx="5" fill="#101722" stroke="#939FB0" stroke-width="2"/>
+  <circle cx="60" cy="37" r="7" fill="#46596E"/>
+  <circle cx="60" cy="37" r="5.5" fill="#56C8FF"/>
+  <circle cx="61.5" cy="35.5" r="1.8" fill="#E4FBFF"/>
+  <rect x="44" y="50" width="32" height="17" rx="6" fill="#D5DFE9" stroke="#657487" stroke-width="2"/>
+  <path d="M46 57q0-6 6-6h16q6 0 6 6Z" fill="#FFFFFF"/>
+  <rect x="63" y="53" width="6" height="11" rx="3" fill="#1B2432"/>
+  <path d="M29 126v4m62-4v4" stroke="#3B4B60" stroke-width="5" stroke-linecap="round"/>
+  <rect x="49" y="141" width="22" height="5" rx="2" fill="#263040"/>
+</svg>
