@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
 
 type ExportRequest = {
   fileName?: unknown;
-  card?: unknown;
+  card?: Card;
 };
 
 const normalizeFileName = (value: string) => {
@@ -18,19 +18,17 @@ const normalizeFileName = (value: string) => {
     .toLowerCase()
     .slice(0, 64);
 
+  // Keep exported SVGs portable even when generated outside Windows.
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(name)) {
+    return `${name}-card`;
+  }
+
   return name || "tech-stack-card";
 };
 
 export const POST = async (request: Request) => {
   const exportDirectory = process.env.CARD_EXPORT_DIRECTORY;
   const publicBaseUrl = process.env.NEXT_PUBLIC_STATIC_CARD_BASE_URL;
-
-  if (!exportDirectory || !publicBaseUrl) {
-    return NextResponse.json(
-      { error: "Static card export is not configured." },
-      { status: 503 }
-    );
-  }
 
   let body: ExportRequest;
   try {
@@ -42,7 +40,11 @@ export const POST = async (request: Request) => {
     );
   }
 
-  if (typeof body.fileName !== "string" || typeof body.card !== "object") {
+  if (
+    typeof body?.fileName !== "string" ||
+    !Array.isArray(body.card?.lines) ||
+    !body.card.lines.length
+  ) {
     return NextResponse.json(
       { error: "Invalid export data." },
       { status: 400 }
@@ -51,6 +53,16 @@ export const POST = async (request: Request) => {
 
   try {
     const fileName = `${normalizeFileName(body.fileName)}.svg`;
+    const svg = await renderCardConfig(body.card);
+    if (!exportDirectory || !publicBaseUrl) {
+      return new NextResponse(svg, {
+        headers: {
+          "Content-Type": "image/svg+xml; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${fileName}"`,
+        },
+      });
+    }
+
     const outputDirectory = path.resolve(exportDirectory);
     const outputPath = path.resolve(outputDirectory, fileName);
 
@@ -61,7 +73,6 @@ export const POST = async (request: Request) => {
       );
     }
 
-    const svg = await renderCardConfig(body.card as Card);
     await mkdir(outputDirectory, { recursive: true });
     await writeFile(outputPath, svg, "utf8");
 
