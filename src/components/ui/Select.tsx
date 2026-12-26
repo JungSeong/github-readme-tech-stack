@@ -36,14 +36,12 @@ const Select: FC<SelectProps> = ({
   const selectedRef = useRef<HTMLLIElement | null>(null);
   const mainRef = useOuterClick<HTMLButtonElement>(() => setIsActive(false));
 
-  useEffect(
-    () =>
-      selectedRef.current?.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-      }),
-    [isActive, selected]
-  );
+  useEffect(() => {
+    selectedRef.current?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [isActive, selected]);
 
   const filteredOptions = useMemo(() => {
     if (!filter) return [...options];
