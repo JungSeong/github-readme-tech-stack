@@ -1,44 +1,42 @@
 import FormWrapper from "@/components/form/FormWrapper";
 import Button from "@/components/ui/Button";
 import P from "@/components/ui/P";
+import { cardPresets } from "@/const/card-presets";
+import { useCardPreview } from "@/hooks/useCardPreview";
 import { useMultistepContext } from "@/hooks/useMultistepContext";
-import profileCard from "../../../data/jungseong-card.json";
 
 const PageOne = () => {
-  const {
-    updateCard,
-    savedCardNames,
-    setCardName,
-    setSelectedSavedCardName,
-    nextPage,
-  } = useMultistepContext();
-
-  const loadProfileCard = () => {
-    updateCard(structuredClone(profileCard));
-    setSelectedSavedCardName("");
-    setCardName(
-      savedCardNames.includes(profileCard.title) ? "" : profileCard.title
-    );
-    nextPage();
-  };
+  const { selectedCard, loadCard } = useMultistepContext();
+  const card = selectedCard ?? cardPresets[0].card;
+  const preview = useCardPreview(card);
 
   return (
     <FormWrapper
       title="Welcome to github-readme-tech-stack!"
-      className="items-center"
+      className="items-center py-4"
     >
-      <img
-        width={750}
-        height={235}
-        src="https://raw.githubusercontent.com/JungSeong/JungSeong/d6f22e6e0afeb6ea90e65afdc4bc026057699cb2/tech-stack.svg"
-        alt="JungSeong's Tech Stack with Hardware and Software badges"
-      />
-
+      <div className="flex min-h-36 w-full items-center justify-center">
+        {preview.isLoading ? (
+          <P>Rendering card...</P>
+        ) : preview.error ? (
+          <span role="alert">{preview.error}</span>
+        ) : (
+          <img
+            className="max-h-[50vh] max-w-full"
+            src={preview.url}
+            alt={`Preview of ${card.title}`}
+          />
+        )}
+      </div>
       <P className="text-center">
-        Load a copy of this profile card to edit it, or choose Next to continue
-        with your current card.
+        Choose a preview from Saved Cards and click Load Card to edit it. Choose
+        Next to keep your current card.
       </P>
-      <Button onClick={loadProfileCard}>Load JungSeong's Card</Button>
+      {!selectedCard && (
+        <Button onClick={() => loadCard("readme")}>
+          Load JungSeong's Card
+        </Button>
+      )}
     </FormWrapper>
   );
 };

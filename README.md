@@ -21,9 +21,16 @@ To run this fork locally, follow the [Windows](#windows) or [macOS and Linux](#m
   <img src="./docs/README.gif" alt="tutorial">
 </p> -->
 
-### Load the profile card
+### Load a card
 
-Select **Load JungSeong's Card** on the welcome screen to edit a copy of the [published profile card](https://github.com/JungSeong/JungSeong/blob/d6f22e6e0afeb6ea90e65afdc4bc026057699cb2/tech-stack.svg). The [editable snapshot](data/jungseong-card.json) contains four Hardware and twelve Software badges across three rows, including seven custom SVGs. It does not sync with GitHub. Use **Save Card** first to keep any unsaved edits before loading the snapshot.
+Choose a card from **Saved Cards** and click **Load Card**. On the welcome screen, selecting a card previews it before you load it. Save any pending edits first.
+
+- **JungSeong** includes the [profile README](https://github.com/JungSeong/JungSeong/blob/HEAD/tech-stack.svg) and the dark and light versions of the [blog's Tech Stack](https://jungseong.github.io/#stack-title). Each editable snapshot has 4 Hardware, 2 AI and 12 Software badges. The [profile data](data/jungseong-card.json), [blog labels](data/blog/tech_stack.json) and [pixel artwork](data/blog/sprites.json) ship with the app. The artwork and embedded Jersey 10 font come from the blog's [SVG files](https://github.com/JungSeong/JungSeong.github.io/tree/d041a51dde334daa5181296094f62de95612851a/assets/tokyo). See the [font license](data/blog/Jersey-10-LICENSE.txt).
+- **This browser** lists cards saved with **Save Card**. The browser stores them under `github-readme-tech-stack:cards:v2` in localStorage for the current origin. For example, `localhost:3000` and `127.0.0.1:3000` have separate lists. Saving a preset creates a local copy. To update an existing copy, load it from **This browser**.
+
+To rename a local card, load it, edit **Card name** and click **Rename**. This keeps the saved contents and leaves pending edits in the editor. **Save Card** saves the current edits under the entered name, replacing an existing card with that name. **Reset** clears the editor and keeps your saved cards.
+
+The presets do not sync with GitHub. Use **Export SVG** to prepare an updated file for publication.
 
 <hr>
 

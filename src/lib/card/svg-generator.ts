@@ -1,4 +1,5 @@
 import { badgeWidth, fetchBadge } from "@/lib/card/badge";
+import { renderInventory } from "@/lib/card/blog-inventory";
 import Card from "@/lib/card/card";
 import { formatHexColor } from "@/lib/utils/format";
 import { Align, Badge, TextAnchor } from "@/types";
@@ -36,6 +37,9 @@ export default class SvgGenerator {
    * variable passed in the constructor.
    */
   public toString = async (): Promise<string> => {
+    const mode = this.card.getTheme().inventory;
+    if (mode) return renderInventory(this.card, this.width, mode);
+
     const { textTranslateX, textXPercent, textAnchor } = this.getTextAlignment(
       this.card.getTitleAlign()
     );

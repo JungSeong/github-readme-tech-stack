@@ -1,4 +1,5 @@
 import { getThemeByName } from "@/const/themes";
+import { titleWeight } from "@/lib/card/typography";
 import { Align, Badge, FontWeight, Theme } from "@/types";
 
 export default class Card {
@@ -140,17 +141,7 @@ export default class Card {
   public getFontWeight = (): FontWeight => this.fontWeight;
 
   public setFontWeight = (weight: string): void => {
-    switch (weight.toLowerCase().trim()) {
-      case "thin":
-        this.fontWeight = FontWeight.THIN;
-        break;
-      case "bold":
-        this.fontWeight = FontWeight.BOLD;
-        break;
-      case "normal":
-        this.fontWeight = FontWeight.NORMAL;
-        break;
-    }
+    this.fontWeight = titleWeight(weight);
   };
 
   public getFontSize = (): number => this.fontSize;

@@ -1,4 +1,5 @@
 import { INITIAL_CARD } from "@/const/card";
+import { presetIcons } from "@/const/card-presets";
 import { Card, Line } from "@/types";
 
 const HEX_COLOR_REGEX = /#[a-fA-F0-9]{6}$/;
@@ -219,7 +220,9 @@ class CardUrlBuilder {
       let line = ``;
       for (const b of l.badges) {
         const color = b.color.replace("#", "");
-        line += `${b.icon},${b.label},${color};`;
+        const ref = "@" + b.customIconId;
+        const icon = presetIcons.get(ref) === b.icon ? ref : b.icon;
+        line += `${icon},${b.label},${color};`;
       }
 
       this.params.append(`line${l.lineNumber}`, line);

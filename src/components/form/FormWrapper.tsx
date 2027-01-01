@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Select from "@/components/ui/Select";
+import { cardPresets } from "@/const/card-presets";
 import { useMultistepContext } from "@/hooks/useMultistepContext";
 import { cn } from "@/lib/utils/cn";
 import React, {
@@ -11,7 +11,7 @@ import React, {
 } from "react";
 import { AiOutlineSetting } from "react-icons/ai";
 import { CgErase } from "react-icons/cg";
-import { FiFolder, FiSave } from "react-icons/fi";
+import { FiEdit2, FiFolder, FiSave } from "react-icons/fi";
 
 interface Props extends FormHTMLAttributes<HTMLFormElement> {
   title: string;
@@ -19,9 +19,9 @@ interface Props extends FormHTMLAttributes<HTMLFormElement> {
 }
 
 const FormWrapper = ({ title, children, className, ...rest }: Props) => {
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">(
-    "idle"
-  );
+  const [saveStatus, setSaveStatus] = useState<
+    "idle" | "saved" | "error" | "renamed" | "renameError"
+  >("idle");
   const {
     isFirstPage,
     isLastPage,
@@ -30,17 +30,29 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
     nextPage,
     totalPages,
     card,
-    savedCardNames,
+    localCards,
+    activeLocalName,
     cardName,
     setCardName,
-    selectedSavedCardName,
-    setSelectedSavedCardName,
+    selectedCardId,
+    setSelectedCardId,
     saveCard,
+    renameCard,
     loadCard,
     resetCard,
   } = useMultistepContext();
 
   useEffect(() => setSaveStatus("idle"), [card]);
+
+  const nextName = cardName.trim();
+  const changingName = Boolean(
+    activeLocalName &&
+      nextName &&
+      nextName !== activeLocalName &&
+      selectedCardId === "local:" + activeLocalName
+  );
+  const duplicate =
+    changingName && localCards.some(({ name }) => name === nextName);
 
   const saveButtonLabel =
     saveStatus === "saved"
@@ -77,12 +89,20 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
 
       <div className="flex flex-wrap items-center gap-2 border-t border-gh-border px-4 py-2">
         <Button
-          onClick={resetCard}
-          variant="danger"
+          onClick={() =>
+            setSaveStatus(renameCard(nextName) ? "renamed" : "renameError")
+          }
+          disabled={!changingName || duplicate}
+          title={
+            activeLocalName
+              ? "Change the name of the loaded card"
+              : "Save or load a local card first"
+          }
+          variant="secondary"
           size="small"
-          icon={<CgErase />}
+          icon={<FiEdit2 />}
         >
-          Reset
+          {saveStatus === "renamed" ? "Renamed" : "Rename"}
         </Button>
 
         <Input
@@ -91,17 +111,14 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
           maxLength={40}
           value={cardName}
           onChange={(event) => {
-            const nextName = event.target.value;
-            setCardName(nextName);
-            if (nextName !== selectedSavedCardName) {
-              setSelectedSavedCardName("");
-            }
+            setCardName(event.target.value);
+            setSaveStatus("idle");
           }}
           className="w-36"
         />
 
         <Button
-          disabled={cardName.trim().length === 0}
+          disabled={!nextName}
           onClick={() => setSaveStatus(saveCard(cardName) ? "saved" : "error")}
           variant="secondary"
           size="small"
@@ -110,24 +127,37 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
           {saveButtonLabel}
         </Button>
 
-        <Select
-          label="Saved Cards"
-          disabled={savedCardNames.length === 0}
-          value={{
-            value: selectedSavedCardName,
-            label: selectedSavedCardName || "Saved Cards",
+        <select
+          aria-label="Saved Cards"
+          value={selectedCardId}
+          onChange={(event) => {
+            setSelectedCardId(event.target.value);
+            setSaveStatus("idle");
           }}
-          options={savedCardNames.map((name) => ({ value: name, label: name }))}
-          onSelect={(option) => {
-            setSelectedSavedCardName(option.value);
-            setCardName(option.value);
-          }}
-          className="w-40 text-sm"
-        />
+          className="w-48 max-w-full rounded-md border border-gh-border bg-gh-gray px-2 py-1 text-sm text-gh-text focus:border-gh-blue"
+        >
+          <option value="">Saved Cards</option>
+          <optgroup label="JungSeong">
+            {cardPresets.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </optgroup>
+          {localCards.length > 0 && (
+            <optgroup label="This browser">
+              {localCards.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
 
         <Button
-          onClick={loadCard}
-          disabled={!selectedSavedCardName}
+          onClick={() => loadCard()}
+          disabled={!selectedCardId}
           variant="secondary"
           size="small"
           icon={<FiFolder />}
@@ -135,7 +165,28 @@ const FormWrapper = ({ title, children, className, ...rest }: Props) => {
           Load Card
         </Button>
 
-        <div className="ml-auto flex items-center gap-2">
+        {duplicate && (
+          <p role="alert" className="w-full text-sm text-gh-red-active">
+            This name is taken. Choose another name to rename, or use Save Card
+            to overwrite it.
+          </p>
+        )}
+        {saveStatus === "renameError" && (
+          <p role="alert" className="w-full text-sm text-gh-red-active">
+            Could not rename the card in browser storage.
+          </p>
+        )}
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t border-gh-border px-4 py-2">
+        <Button
+          onClick={resetCard}
+          variant="danger"
+          size="small"
+          icon={<CgErase />}
+        >
+          Reset
+        </Button>
+        <div className="flex items-center gap-2">
           <Button
             onClick={previousPage}
             disabled={isFirstPage}
