@@ -99,6 +99,12 @@ None of the fields are required. Each query parameter has a default value, which
 
 On **Your Card**, select **Export SVG** to download the card. No environment file is required. Upload the SVG to the same folder as your `README.md` and copy the Markdown or HTML shown after export. For example, a card named **Tech Stack** produces `![Tech Stack](./tech-stack.svg)`. If you put it in a subfolder, update the path to match. GitHub cannot access a `localhost` URL.
 
+### Pixel inventory for JungSeong.github.io
+
+With both repositories in the same parent directory, run `npm run export:inventory` after updating `data/jungseong-card.json`. This uses the Hardware, AI, and Software sections, local icons, and the blog's Jersey 10 font. It writes `assets/tokyo/tech-stack-{dark,light}.svg` and `_data/tech_stack.json` in the blog checkout. Each SVG also works as a standalone card. The blog uses the named SVG views to wrap tiles on smaller screens.
+
+For a different checkout location, run `npm run export:inventory -- "path/to/JungSeong.github.io"`. The command only writes local files.
+
 ### Optional GitHub Pages export
 
 To write the SVG directly to a local GitHub Pages checkout, set both variables below in `.env.local` in the project root. If the file doesn't exist, copy the example first.

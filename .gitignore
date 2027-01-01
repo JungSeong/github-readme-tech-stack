@@ -52,3 +52,7 @@ yarn-error.log*
 # locally saved custom icons
 /data/custom-icons/*
 !/data/custom-icons/.gitkeep
+!/data/custom-icons/vision-b22f232661.*
+!/data/custom-icons/rl-2d2830d3ce.*
+!/data/custom-icons/cmake-e393831cff.*
+!/data/custom-icons/opencv-91cb407586.*
