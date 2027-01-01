@@ -1,3 +1,4 @@
+import { presetIcons } from "@/const/card-presets";
 import { formatHexColor } from "@/lib/utils/format";
 import { Badge } from "@/types";
 
@@ -19,7 +20,7 @@ export const parseWidth = (width: string | undefined = "495"): number => {
  */
 export const validateLine = (line: string): Badge[] => {
   // replace the comma and the semicolon if the line contains "base64"
-  line = line.replace(";base64,", "-base64-");
+  line = line.replace(/;base64,/g, "-base64-");
 
   // each item in this array is one single badge
   const splitBySemi = line.split(";");
@@ -40,7 +41,7 @@ export const validateLine = (line: string): Badge[] => {
 
     badges.push({
       position: 0, // the position doesn't matter here
-      icon: logoName,
+      icon: presetIcons.get(logoName) ?? logoName,
       label: splitByComma[1],
       color: logoColor,
     });

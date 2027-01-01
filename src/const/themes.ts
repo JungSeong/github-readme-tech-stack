@@ -18,6 +18,20 @@ themes.set("github", {
   titleColor: "#0969DA",
   badgeColor: "#EAEFFC",
 });
+themes.set("blog_dark", {
+  inventory: "dark",
+  backgroundColor: "#1c101f",
+  borderColor: "#5c4259",
+  titleColor: "#fff3e6",
+  badgeColor: "#2d1c32",
+});
+themes.set("blog_light", {
+  inventory: "light",
+  backgroundColor: "#fff7ef",
+  borderColor: "#d1b7bb",
+  titleColor: "#301f35",
+  badgeColor: "#fffdf6",
+});
 themes.set("github_dark_green", {
   backgroundColor: "#0D1117",
   borderColor: "#21262D",

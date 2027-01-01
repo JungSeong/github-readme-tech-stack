@@ -100,7 +100,11 @@ const Select: FC<SelectProps> = ({
             filteredOptions.map((option, i) => (
               <li
                 ref={option.value === selected.value ? selectedRef : undefined}
-                onClick={() => onSelect(option)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setIsActive(false);
+                  onSelect(option);
+                }}
                 className={cn(
                   "flex items-center gap-4 px-4 py-1.5 text-left text-sm hover:bg-gh-blue",
                   i === 0 ? "" : "border-t border-gh-border"

@@ -27,6 +27,7 @@ export type Card = {
 };
 
 export type Theme = {
+  inventory?: "dark" | "light";
   backgroundColor: string;
   borderColor: string;
   titleColor: string;

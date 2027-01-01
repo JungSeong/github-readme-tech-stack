@@ -1,4 +1,5 @@
 import FormWrapper from "@/components/form/FormWrapper";
+import FontPreview from "@/components/form/FontPreview";
 import Flex from "@/components/layout/Flex";
 import Input from "@/components/ui/Input";
 import InputWrapper from "@/components/ui/InputWrapper";
@@ -6,8 +7,67 @@ import Select from "@/components/ui/Select";
 import Button from "@/components/ui/Button";
 import { useMultistepContext } from "@/hooks/useMultistepContext";
 import { Line } from "@/types";
+import { useState } from "react";
 import { GoPlus } from "react-icons/go";
 import { FiMinus, FiTrash2 } from "react-icons/fi";
+
+const fontFamilies = [
+  "Segoe UI",
+  "Arial",
+  "Calibri",
+  "Consolas",
+  "Courier New",
+  "Georgia",
+  "Impact",
+  "Malgun Gothic",
+  "Tahoma",
+  "Times New Roman",
+  "Trebuchet MS",
+  "Verdana",
+];
+
+const FontFamilyPicker = () => {
+  const { card, updateCard } = useMultistepContext();
+  const [custom, setCustom] = useState(false);
+  const isCustom = custom || !fontFamilies.includes(card.fontFamily);
+
+  return (
+    <InputWrapper
+      label="Font Family"
+      htmlFor="family"
+      description="Missing fonts use the browser's fallback."
+    >
+      <div className="flex flex-col gap-1">
+        <select
+          id="family"
+          value={isCustom ? "" : card.fontFamily}
+          onChange={(event) => {
+            const fontFamily = event.target.value;
+            setCustom(!fontFamily);
+            if (fontFamily) updateCard({ fontFamily });
+          }}
+          className="w-full rounded-md border border-gh-border bg-gh-gray px-3 py-1.5 text-gh-text focus:border-gh-blue"
+        >
+          {fontFamilies.map((name) => (
+            <option key={name} value={name} style={{ fontFamily: name }}>
+              {name}
+            </option>
+          ))}
+          <option value="">Custom font…</option>
+        </select>
+        {isCustom && (
+          <Input
+            label="Custom font family"
+            placeholder="Enter an installed font name"
+            maxLength={64}
+            value={card.fontFamily}
+            onChange={(event) => updateCard({ fontFamily: event.target.value })}
+          />
+        )}
+      </div>
+    </InputWrapper>
+  );
+};
 
 const groupLines = (lines: Line[]) =>
   Array.from(
@@ -38,7 +98,7 @@ const normalizeGroups = (groups: Line[][]): Line[] => {
 };
 
 const PageThree = () => {
-  const { card, updateCard } = useMultistepContext();
+  const { card, updateCard, selectedCardId } = useMultistepContext();
   const sections = groupLines(card.lines);
 
   const updateSubtitle = (subtitleId: number, subtitle: string) => {
@@ -204,18 +264,7 @@ const PageThree = () => {
       </div>
 
       <Flex className="flex-col sm:flex-row">
-        <InputWrapper
-          label="Font Family"
-          htmlFor="family"
-          description="If the specified family doesn't exist, the default is used."
-        >
-          <Input
-            id="family"
-            placeholder="Font Family"
-            value={card.fontFamily}
-            onChange={(e) => updateCard({ fontFamily: e.target.value })}
-          />
-        </InputWrapper>
+        <FontFamilyPicker key={selectedCardId} />
 
         <InputWrapper label="Font Weight">
           <Select
@@ -231,6 +280,8 @@ const PageThree = () => {
           />
         </InputWrapper>
       </Flex>
+
+      <FontPreview card={card} />
 
       <Flex className="flex-col sm:flex-row">
         <InputWrapper label="Main Title Align">

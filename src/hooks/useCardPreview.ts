@@ -9,7 +9,7 @@ type CardPreview = {
   error: string | null;
 };
 
-export const useCardPreview = (card: Card): CardPreview => {
+export const useCardPreview = (card: Card, delay = 0): CardPreview => {
   const [preview, setPreview] = useState<CardPreview>({
     url: "",
     isLoading: true,
@@ -19,7 +19,6 @@ export const useCardPreview = (card: Card): CardPreview => {
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    let objectUrl = "";
 
     const loadPreview = async () => {
       setPreview((current) => ({
@@ -39,13 +38,14 @@ export const useCardPreview = (card: Card): CardPreview => {
         if (!response.ok)
           throw new Error("Card preview could not be rendered.");
 
-        objectUrl = URL.createObjectURL(await response.blob());
-        if (!active) {
-          URL.revokeObjectURL(objectUrl);
-          return;
-        }
+        const blob = await response.blob();
+        if (!active) return;
 
-        setPreview({ url: objectUrl, isLoading: false, error: null });
+        setPreview({
+          url: URL.createObjectURL(blob),
+          isLoading: false,
+          error: null,
+        });
       } catch (error) {
         if (!active || controller.signal.aborted) return;
 
@@ -60,14 +60,22 @@ export const useCardPreview = (card: Card): CardPreview => {
       }
     };
 
-    loadPreview();
+    const timer = window.setTimeout(loadPreview, delay);
 
     return () => {
       active = false;
+      window.clearTimeout(timer);
       controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [card]);
+  }, [card, delay]);
+
+  // Keep the previous card visible while the next render is in flight.
+  useEffect(() => {
+    const url = preview.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [preview.url]);
 
   return preview;
 };

@@ -7,6 +7,7 @@ import PageSeven from "@/components/form/PageSeven";
 import PageSix from "@/components/form/PageSix";
 import PageThree from "@/components/form/PageThree";
 import PageTwo from "@/components/form/PageTwo";
+import { cardPresets } from "@/const/card-presets";
 import { INITIAL_CARD } from "@/const/card";
 import { useMultistepForm } from "@/hooks/useMultistepForm";
 import { Badge, BadgeDataTransfer, Card, Line } from "@/types";
@@ -93,13 +94,16 @@ export interface MultistepContextType {
     position: number,
     bdt: BadgeDataTransfer
   ) => void;
-  savedCardNames: string[];
+  localCards: { id: string; name: string }[];
+  selectedCard?: Card;
+  activeLocalName: string;
   cardName: string;
   setCardName: (name: string) => void;
-  selectedSavedCardName: string;
-  setSelectedSavedCardName: (name: string) => void;
+  selectedCardId: string;
+  setSelectedCardId: (name: string) => void;
   saveCard: (name: string) => boolean;
-  loadCard: () => boolean;
+  renameCard: (name: string) => boolean;
+  loadCard: (id?: string) => void;
   resetCard: () => void;
 }
 
@@ -116,7 +120,15 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
   const [card, setCard] = useState<Card>(structuredClone(INITIAL_CARD));
   const [savedCards, setSavedCards] = useState<SavedCardEntry[]>([]);
   const [cardName, setCardName] = useState("");
-  const [selectedSavedCardName, setSelectedSavedCardName] = useState("");
+  const [selectedCardId, setSelectedCardId] = useState("");
+  // Previewing a choice or typing a name must not change the rename target.
+  const [activeLocalName, setActiveLocalName] = useState("");
+
+  const activateLocalCard = useCallback((name: string) => {
+    setActiveLocalName(name);
+    setCardName(name);
+    setSelectedCardId(name ? "local:" + name : "");
+  }, []);
 
   useEffect(() => {
     try {
@@ -148,8 +160,7 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
             (entry) => entry.name === collection.activeName
           );
           if (activeEntry) {
-            setCardName(activeEntry.name);
-            setSelectedSavedCardName(activeEntry.name);
+            activateLocalCard(activeEntry.name);
             setCard(structuredClone(activeEntry.card));
           }
           return;
@@ -176,14 +187,13 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
         writeCardCollection([entry], entry.name);
         localStorage.removeItem(LEGACY_CARD_STORAGE_KEY);
         setSavedCards([entry]);
-        setCardName(entry.name);
-        setSelectedSavedCardName(entry.name);
+        activateLocalCard(entry.name);
         setCard(structuredClone(entry.card));
       }
     } catch {
       // Storage can be unavailable or contain invalid external data.
     }
-  }, []);
+  }, [activateLocalCard]);
 
   const {
     currentPage,
@@ -315,59 +325,94 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
   const resetCard = useCallback(() => {
     goToPageFirst();
     setCard(structuredClone(INITIAL_CARD));
-    setCardName("");
-    setSelectedSavedCardName("");
+    activateLocalCard("");
 
     try {
       writeCardCollection(savedCards);
     } catch {
       // The in-memory card can still be reset when storage is unavailable.
     }
-  }, [goToPageFirst, savedCards]);
+  }, [activateLocalCard, goToPageFirst, savedCards]);
 
-  const saveCard = useCallback(
-    (name: string) => {
-      const normalizedName = name.trim().slice(0, 40);
-      if (!normalizedName) return false;
-
-      const entry: SavedCardEntry = {
-        name: normalizedName,
-        card: structuredClone(card),
-        updatedAt: new Date().toISOString(),
-      };
-      const nextCards = [
-        ...savedCards.filter((saved) => saved.name !== normalizedName),
-        entry,
-      ].sort((a, b) => a.name.localeCompare(b.name));
-
-      try {
-        writeCardCollection(nextCards, normalizedName);
-        setSavedCards(nextCards);
-        setCardName(normalizedName);
-        setSelectedSavedCardName(normalizedName);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [card, savedCards]
-  );
-
-  const loadCard = useCallback(() => {
-    const selected = savedCards.find(
-      (saved) => saved.name === selectedSavedCardName
-    );
-    if (!selected) return false;
-
+  const persistCards = (entries: SavedCardEntry[], name: string) => {
+    entries.sort((a, b) => a.name.localeCompare(b.name));
     try {
-      writeCardCollection(savedCards, selected.name);
+      writeCardCollection(entries, name);
+      setSavedCards(entries);
+      activateLocalCard(name);
+      return true;
     } catch {
       return false;
     }
+  };
 
+  const saveCard = (name: string) => {
+    const normalizedName = name.trim().slice(0, 40);
+    if (!normalizedName) return false;
+
+    const entry: SavedCardEntry = {
+      name: normalizedName,
+      card: structuredClone(card),
+      updatedAt: new Date().toISOString(),
+    };
+    const nextCards = [
+      ...savedCards.filter((saved) => saved.name !== normalizedName),
+      entry,
+    ];
+    return persistCards(nextCards, normalizedName);
+  };
+
+  const renameCard = (name: string) => {
+    const nextName = name.trim().slice(0, 40);
+    const source = savedCards.find((entry) => entry.name === activeLocalName);
+    if (
+      !source ||
+      !nextName ||
+      savedCards.some((entry) => entry.name === nextName)
+    ) {
+      return false;
+    }
+    // Rename the saved snapshot, leaving unsaved edits in the editor.
+    return persistCards(
+      savedCards.map((entry) =>
+        entry === source
+          ? { ...entry, name: nextName, updatedAt: new Date().toISOString() }
+          : entry
+      ),
+      nextName
+    );
+  };
+
+  const localCards = savedCards.map((entry) => ({
+    ...entry,
+    id: "local:" + entry.name,
+  }));
+  const choices = [...cardPresets, ...localCards];
+  const loadCard = (id = selectedCardId) => {
+    const selected = choices.find((item) => item.id === id);
+    if (!selected) return;
+
+    let name = selected.name;
+    if (id.startsWith("local:")) {
+      activateLocalCard(name);
+      try {
+        writeCardCollection(savedCards, name);
+      } catch {
+        // Loading an existing card still works if storage becomes read-only.
+      }
+    } else {
+      // A preset is a copy. Never silently replace a previously saved version.
+      for (let n = 2; savedCards.some((entry) => entry.name === name); n++) {
+        name = selected.name + " (" + n + ")";
+      }
+      setActiveLocalName("");
+      setCardName(name);
+      setSelectedCardId(id);
+    }
     setCard(structuredClone(selected.card));
-    return true;
-  }, [savedCards, selectedSavedCardName]);
+    setGrabbedBadge(undefined);
+    if (isFirstPage) nextPage();
+  };
 
   return (
     <MultistepContext.Provider
@@ -386,12 +431,15 @@ export const MultistepProvider: FC<MultistepProviderProps> = ({ children }) => {
         grabbedBadge,
         setGrabbedBadge,
         insertBadge,
-        savedCardNames: savedCards.map((saved) => saved.name),
+        localCards,
+        activeLocalName,
+        selectedCard: choices.find((item) => item.id === selectedCardId)?.card,
         cardName,
         setCardName,
-        selectedSavedCardName,
-        setSelectedSavedCardName,
+        selectedCardId,
+        setSelectedCardId,
         saveCard,
+        renameCard,
         loadCard,
         resetCard,
       }}

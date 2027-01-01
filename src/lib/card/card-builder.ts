@@ -1,5 +1,6 @@
 import { getThemeByName } from "@/const/themes";
 import Card from "@/lib/card/card";
+import { fontFamilyName } from "@/lib/card/typography";
 import { isHexColor } from "@/lib/utils/validator";
 import { Badge } from "@/types";
 import * as z from "zod";
@@ -13,9 +14,8 @@ const borderRadius = z.number().min(0).max(50).catch(4.5);
 const fontWeight = z
   .enum(["thin", "normal", "semibold", "bold"])
   .catch("semibold");
-const fontSize = z.number().min(15).max(30).catch(18);
+const fontSize = z.number().min(8).max(48).catch(18);
 const subtitleFontSize = z.number().min(8).max(24).catch(13);
-const fontFamily = z.string().min(3).max(16).catch("Segoe UI");
 const gap = z.number().min(0).max(30).catch(10);
 const lineHeight = z.number().min(0).max(30).catch(7);
 const sectionLineNumber = z.number().int().min(1).max(10).catch(1);
@@ -100,7 +100,7 @@ export default class CardBuilder {
   }
 
   public family(_fontFamily = "Segoe UI") {
-    this.card.setFontFamily(fontFamily.parse(_fontFamily));
+    this.card.setFontFamily(fontFamilyName(_fontFamily));
     return this;
   }
 
